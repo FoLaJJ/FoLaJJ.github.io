@@ -333,7 +333,7 @@ const siteDataConfig = {
       "category": "papers",
       "icon": "icon/semanticscholar.png"
     },
-        {
+    {
       "id": "ccfnis",
       "name": "CCF分区",
       "url": "https://www.ccf.org.cn/Academic_Evaluation/NIS/",
@@ -388,6 +388,14 @@ const siteDataConfig = {
       "description": "netinfo-security",
       "category": "papers",
       "icon": "icon/netinfo-security.png"
+    },
+    {
+      "id": "xxgcxb",
+      "name": "信息工程大学学报",
+      "url": "http://xxgcxb.cnjournals.com/index.htm",
+      "description": "信息工程大学学报",
+      "category": "papers",
+      "icon": "icon/xxgcxbcnjournals.png"
     },
     {
       "id": "CeaCeajOrg",
@@ -590,10 +598,26 @@ const siteDataConfig = {
     ========================================AI=========================================
     */
     {
+      "id": "xatokenhub",
+      "name": "雄安国际TOKEN服务平台",
+      "url": "https://xatokenhub.com/estack/web/maas/login",
+      "description": "新用户可以免费领1亿Token",
+      "category": "AI",
+      "icon": "icon/xatokenhub.png"
+    },
+    {
+      "id": "maasxfyun",
+      "name": "讯飞星辰MaaS平台",
+      "url": "https://maas.xfyun.cn/",
+      "description": "可以领10亿Spark-X2.6模型Token",
+      "category": "AI",
+      "icon": "icon/maasxfyun.ico"
+    },
+    {
       "id": "scnetcn",
       "name": "超算互联网",
       "url": "https://www.scnet.cn/ui/mall/",
-      "description": "超算互联网",
+      "description": "可以总共领1.6亿Token",
       "category": "AI",
       "icon": "icon/scnetcn.png"
     },
@@ -1210,6 +1234,14 @@ const siteDataConfig = {
     ===================================================================================
     ======================================ToolChain====================================
     */
+    {
+      "id": "vibedesignTips",
+      "name": "VibeDesignTips",
+      "url": "https://vibedesign.tips/zh/",
+      "description": "AI可以直接调的前端样式",
+      "category": "ToolChain",
+      "icon": "icon/vibedesignTips.ico"
+    },
     {
       "id": "ippure",
       "name": "IpPure",
