@@ -598,6 +598,22 @@ const siteDataConfig = {
     ========================================AI=========================================
     */
     {
+      "id": "xianrenbing",
+      "name": "仙人饼AI社区",
+      "url": "https://www.xianrenbing.com/",
+      "description": "一个AI资源信息聚合站",
+      "category": "AI",
+      "icon": "icon/xianrenbing.ico"
+    },
+    {
+      "id": "lufeiai",
+      "name": "路飞AI",
+      "url": "https://lufeiai.shop/",
+      "description": "AI相关号贩",
+      "category": "AI",
+      "icon": "icon/lufeiai.png"
+    },
+    {
       "id": "xatokenhub",
       "name": "雄安国际TOKEN服务平台",
       "url": "https://xatokenhub.com/estack/web/maas/login",
@@ -1041,6 +1057,22 @@ const siteDataConfig = {
       "description": "万学阁，考研网盘挺全的",
       "category": "meme",
       "icon": "icon/wanxuege.ico"
+    },
+    {
+      "id": "zooproxy",
+      "name": "zooproxy",
+      "url": "https://zooproxy.com/",
+      "description": "家宽",
+      "category": "meme",
+      "icon": "icon/zooproxy.ico"
+    },
+    {
+      "id": "webshareio",
+      "name": "webshareio",
+      "url": "https://www.webshare.io/",
+      "description": "也家宽",
+      "category": "meme",
+      "icon": "icon/webshareio.png"
     },
     {
       "id": "tapfog",
