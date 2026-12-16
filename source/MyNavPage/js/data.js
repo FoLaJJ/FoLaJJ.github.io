@@ -230,6 +230,22 @@ const siteDataConfig = {
     ================================papers=============================================
     */
     {
+      "id": "GAIISIEEE",
+      "name": "GAIIS",
+      "url": "https://www.ic-gaiis.org/",
+      "description": "GAIIS",
+      "category": "papers",
+      "icon": "icon/GAIISIEEE.png"
+    },
+    {
+      "id": "ASENSEI",
+      "name": "ASENS",
+      "url": "https://www.ic-asens.org/",
+      "description": "ASENS，ready",
+      "category": "papers",
+      "icon": "icon/ASENS.png"
+    },
+    {
       "id": "wispaperaizh",
       "name": "wispaperaizh",
       "url": "https://www.wispaper.ai/zh",
@@ -356,6 +372,14 @@ const siteDataConfig = {
       "description": "学术之家",
       "category": "papers",
       "icon": "icon/xueshu.ico"
+    },
+    {
+      "id": "aiscn",
+      "name": "艾思科蓝",
+      "url": "https://www.ais.cn/",
+      "description": "艾思科蓝，会议期刊信息集",
+      "category": "papers",
+      "icon": "icon/aiscn.ico"
     },
         {
       "id": "enmermaid",
@@ -597,6 +621,14 @@ const siteDataConfig = {
     ===================================================================================
     ========================================AI=========================================
     */
+    {
+      "id": "bf16ai",
+      "name": "bf16ai",
+      "url": "https://bf16.ai/zh-CN/models",
+      "description": "免审查Uncensored国模",
+      "category": "AI",
+      "icon": "icon/bf16ai.ico"
+    },
     {
       "id": "xianrenbing",
       "name": "仙人饼AI社区",
