@@ -505,6 +505,14 @@ const siteDataConfig = {
     ========================================Server=====================================
     */
     {
+      "id": "UCloud",
+      "name": "UCloud",
+      "url": "https://console.ucloud.cn/",
+      "description": "UCloud",
+      "category": "Server",
+      "icon": "icon/UCloud.ico"
+    },
+    {
       "id": "TCBcloudTencent",
       "name": "TCBcloudTencent",
       "url": "https://tcb.cloud.tencent.com/",
@@ -1298,6 +1306,14 @@ const siteDataConfig = {
     ===================================================================================
     ======================================ToolChain====================================
     */
+    {
+      "id": "2fashow",
+      "name": "2fashow",
+      "url": "https://2fa.show/",
+      "description": "2fa两步验证码生成六位数字验证码",
+      "category": "ToolChain",
+      "icon": "icon/2fashow.ico"
+    },
     {
       "id": "vibedesignTips",
       "name": "VibeDesignTips",
