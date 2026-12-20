@@ -630,6 +630,22 @@ const siteDataConfig = {
     ========================================AI=========================================
     */
     {
+      "id": "dalangpt",
+      "name": "dalangpt",
+      "url": "https://www.dalangpt.com/",
+      "description": "基本官方原价订阅",
+      "category": "AI",
+      "icon": "icon/dalangpt.png"
+    },
+    {
+      "id": "openluxai",
+      "name": "openluxai",
+      "url": "https://www.openlux.ai/",
+      "description": "openluxai原云雾API",
+      "category": "AI",
+      "icon": "icon/openluxai.ico"
+    },
+    {
       "id": "bf16ai",
       "name": "bf16ai",
       "url": "https://bf16.ai/zh-CN/models",
