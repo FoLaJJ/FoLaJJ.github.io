@@ -5,7 +5,7 @@
   var G = window.GLOS;
   document.documentElement.dataset.tone = 'indigo';
 
-  var state = { kw: '', cat: 'all', ambi: false, page: 1 };
+  var state = { kw: '', cat: 'all', ambi: false, deep: false, page: 1 };
   var PAGE = 60;   /* 每页词条数：词条量到几百后全量渲染会卡，分页消化 */
   var view = [];        /* 当前筛选下的完整命中列表（分页只切视图，字母索引基于全集） */
   var letterPages = []; /* 按字母整组切出的页：[{letters:[..], count:n}]，字母绝不跨页 */
@@ -65,11 +65,30 @@
   function matchEntry(e) {
     if (state.cat !== 'all' && e.cat !== state.cat) return false;
     if (state.ambi && !e.ambi) return false;
+    if (state.deep && !(e.how || e.hard)) return false;
     var kw = state.kw.trim().toLowerCase();
     if (!kw) return true;
     var hay = [e.t, e.full || '', e.zh || '', e.def || '', e.note || '',
+               e.how || '', e.model || '', e.hard || '',
                (e.ambi || []).map(function (a) { return a.join(' '); }).join(' ')].join(' ').toLowerCase();
     return hay.indexOf(kw) >= 0;
+  }
+
+  /* 详解块：怎么实现 / 谁在做 / 难点。只在该词条有对应字段时渲染 */
+  function detailHTML(e, kw) {
+    var rows = [
+      ['how', '怎么实现', 'gl-how'],
+      ['model', '谁在做', 'gl-who'],
+      ['hard', '难点', 'gl-hard']
+    ];
+    var out = '';
+    rows.forEach(function (r) {
+      var v = e[r[0]];
+      if (!v) return;
+      out += '<div class="gl-drow ' + r[2] + '"><span class="gl-lb">' + r[1] + '</span>' +
+             '<span class="gl-dtx">' + markText(v, kw) + '</span></div>';
+    });
+    return out ? '<div class="gl-detail">' + out + '</div>' : '';
   }
 
   function cardHTML(e, i) {
@@ -83,6 +102,7 @@
     if (e.zh && e.zh !== e.t) sub.push(markText(esc(e.zh), kw));
     if (sub.length) h += '<div class="gl-full">' + sub.join(' · ') + '</div>';
     h += '<p class="gl-def">' + markText(e.def, kw) + '</p>';
+    h += detailHTML(e, kw);
     if (e.note) h += '<p class="gl-note"><span class="gl-lb">面试视角</span>' + markText(e.note, kw) + '</p>';
     if (e.ambi) {
       h += '<div class="gl-ambi"><span class="gl-lb">其他领域</span>';
@@ -211,6 +231,9 @@
     } else if (b.dataset.ambi) {
       state.ambi = !state.ambi;
       b.classList.toggle('on', state.ambi);
+    } else if (b.dataset.deep) {
+      state.deep = !state.deep;
+      b.classList.toggle('on', state.deep);
     }
     state.page = 1;
     render();
@@ -247,10 +270,11 @@
     if (!a) return;
     e.preventDefault();
     var i = +a.dataset.i;
-    state.kw = ''; state.cat = 'all'; state.ambi = false;
+    state.kw = ''; state.cat = 'all'; state.ambi = false; state.deep = false;
     searchEl.value = '';
     $$('#chipRow [data-cat]').forEach(function (x) { x.classList.toggle('on', x.dataset.cat === 'all'); });
     $$('#chipRow [data-ambi]').forEach(function (x) { x.classList.remove('on'); });
+    $$('#chipRow [data-deep]').forEach(function (x) { x.classList.remove('on'); });
     state.page = pageOfLetter(letterOf(G.entries[i].t));   /* 清空筛选后按字母定位到所在页 */
     render();
     var el = document.getElementById('gl-' + i);
@@ -275,6 +299,9 @@
     var ambiN = G.entries.filter(function (e) { return e.ambi; }).length;
     var glAmbi = $('#glAmbi');
     if (glAmbi) glAmbi.textContent = ambiN;
+    var deepN = G.entries.filter(function (e) { return e.how || e.hard; }).length;
+    var glDeep = $('#glDeep');
+    if (glDeep) glDeep.textContent = deepN;
   })();
 
   render();

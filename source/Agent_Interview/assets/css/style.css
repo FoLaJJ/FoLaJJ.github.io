@@ -835,6 +835,7 @@ html.one .deck-act { display: flex; }
 /* ---------- 12. 名词速查（glossary） ---------- */
 .gl-chips { margin: 4px 0 14px; }
 .gl-ambi-chip.on { background: var(--c-hot); border-color: var(--c-hot); color: #3a2600; font-weight: 600; }
+.gl-deep-chip.on { background: var(--tone); border-color: var(--tone); color: #fff; font-weight: 600; }
 
 .gl-idx {
   position: sticky; top: 124px; z-index: 5;   /* 桌面回退值；实际由 JS 按工具条实测高度对齐 */
@@ -903,6 +904,24 @@ html.one .deck-act { display: flex; }
   padding: 7px 10px;
 }
 .gl-note .gl-lb { color: var(--tone); border-color: color-mix(in srgb, var(--tone) 35%, var(--line)); background: var(--surface); }
+
+/* 详解块：怎么实现 / 谁在做 / 难点 */
+.gl-detail {
+  margin: 9px 0 0; padding: 8px 10px; display: grid; gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--tone) 22%, var(--line));
+  background: color-mix(in srgb, var(--tone-soft) 55%, var(--surface));
+  border-radius: var(--radius-sm);
+}
+.gl-drow { display: flex; align-items: flex-start; font-size: calc(12.5px * var(--fs-scale)); line-height: 1.68; color: var(--ink-2); }
+.gl-drow .gl-lb { margin-top: 1px; background: var(--surface); }
+.gl-dtx { flex: 1; min-width: 0; }
+.gl-dtx b { color: var(--ink); }
+.gl-how .gl-lb { color: var(--tone); border-color: color-mix(in srgb, var(--tone) 35%, var(--line)); }
+.gl-who .gl-lb { color: #0f766e; border-color: #a7dcd4; }
+.gl-hard .gl-lb { color: #b45309; border-color: #f0cfa0; }
+[data-theme="dark"] .gl-who .gl-lb { color: #6fd6c8; border-color: #1d4b46; }
+[data-theme="dark"] .gl-hard .gl-lb { color: #ffc47a; border-color: #5a3c12; }
+[data-theme="dark"] .gl-detail { background: color-mix(in srgb, #1b2230 60%, var(--surface)); }
 
 .gl-ambi {
   margin-top: 8px; border: 1px dashed #e8c98a; background: color-mix(in srgb, var(--c-hot-soft) 55%, var(--surface));
