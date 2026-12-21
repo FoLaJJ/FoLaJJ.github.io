@@ -407,6 +407,5 @@ KB.register({
       why: "四个坑：<b>Supervisor 成为单点瓶颈</b>（它的上下文膨胀最快）、<b>指令损耗</b>（它转述任务时丢隐含约束）、<b>责任稀释</b>（出错时无法归因）、<b>Worker 之间无共享上下文</b>导致重复劳动。缓解办法是给 Supervisor 只传摘要、为 Worker 定义显式契约、保留完整 trace 归因。",
       num: "缓解三招：<b>Supervisor 只持摘要</b>、<b>Worker 契约显式化</b>、<b>trace 全量留档供归因</b>。"
     }
-  
   ]
 });

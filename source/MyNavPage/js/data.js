@@ -630,6 +630,14 @@ const siteDataConfig = {
     ========================================AI=========================================
     */
     {
+      "id": "ArenaAI",
+      "name": "ArenaAI",
+      "url": "https://arena.ai/leaderboard",
+      "description": "AIarena非常齐全的大模型榜单",
+      "category": "AI",
+      "icon": "icon/ArenaAI.png"
+    },
+    {
       "id": "dalangpt",
       "name": "dalangpt",
       "url": "https://www.dalangpt.com/",
@@ -1968,6 +1976,46 @@ const siteDataConfig = {
     ===================================================================================
     ====================================Forum==========================================
     */
+    {
+      "id": "GeekparkNet",
+      "name": "GeekparkNet",
+      "url": "https://www.geekpark.net/",
+      "description": "极客公园Geek Things Up！",
+      "category": "Forum",
+      "icon": "icon/GeekparkNet.png"
+    },
+    {
+      "id": "TldrTech",
+      "name": "TldrTech",
+      "url": "https://tldr.tech/",
+      "description": "工作日自动给你发送有关AI技术的邮件",
+      "category": "Forum",
+      "icon": "icon/TldrTech.svg"
+    },
+    {
+      "id": "TherundownAI",
+      "name": "TherundownAI",
+      "url": "https://www.therundown.ai/",
+      "description": "也是AI向邮件，只不过偏大众向",
+      "category": "Forum",
+      "icon": "icon/TherundownAI.ico"
+    },
+    {
+      "id": "latentspace",
+      "name": "LatentSpace",
+      "url": "https://latent.space/",
+      "description": "有关AI的一些新闻咨询聚合",
+      "category": "Forum",
+      "icon": "icon/LatentSpace.png"
+    },
+    {
+      "id": "latentspace",
+      "name": "LatentSpace",
+      "url": "https://latent.space/",
+      "description": "有关AI的一些新闻咨询聚合",
+      "category": "Forum",
+      "icon": "icon/LatentSpace.png"
+    },
     {
       "id": "DailyDarkWeb",
       "name": "DailyDarkWeb",

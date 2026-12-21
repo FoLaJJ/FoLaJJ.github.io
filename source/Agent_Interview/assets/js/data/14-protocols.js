@@ -265,6 +265,5 @@ KB.register({
       why: "最小集三块：<b>能力声明</b>（list_tools / list_resources / list_prompts，返回带描述的 schema）、<b>调用</b>（call_tool，含参数校验与结构化错误）、<b>传输</b>（stdio 或 Streamable HTTP）。工程要点是<b>能力声明要稳定可缓存</b>，且 call_tool 的错误必须结构化（类别 + 原因 + 建议），便于 Agent 改道。",
       num: "三块：<b>list_* 声明 / call_tool 调用 / 传输层</b>；错误要结构化便于 Agent 改道。"
     }
-  
   ]
 });
