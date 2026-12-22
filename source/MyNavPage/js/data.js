@@ -1356,6 +1356,14 @@ const siteDataConfig = {
     ======================================ToolChain====================================
     */
     {
+      "id": "MirrorsCernetEdu",
+      "name": "MirrorsCernetEdu",
+      "url": "https://mirrors.cernet.edu.cn/",
+      "description": "教育网联合镜像站，建议都用这个",
+      "category": "ToolChain",
+      "icon": "icon/MirrorsCernetEdu.png"
+    },
+    {
       "id": "2fashow",
       "name": "2fashow",
       "url": "https://2fa.show/",
@@ -1386,6 +1394,14 @@ const siteDataConfig = {
       "description": "OpenAlex",
       "category": "ToolChain",
       "icon": "icon/OpenAlex.png"
+    },
+    {
+      "id": "nextitellyou",
+      "name": "nextitellyou",
+      "url": "https://next.itellyou.cn/",
+      "description": "各种操作系统镜像站ED2K和BT都可以下载",
+      "category": "ToolChain",
+      "icon": "icon/nextitellyou.ico"
     },
     {
       "id": "ruancang",
@@ -1695,6 +1711,7 @@ const siteDataConfig = {
     ===================================================================================
     ======================================SlackOff=====================================
     */
+    
     {
       "id": "xiaohongshu",
       "name": "xiaohongshu",
@@ -1702,6 +1719,14 @@ const siteDataConfig = {
       "description": "小红书",
       "category": "SlackOff",
       "icon": "icon/xiaohongshu.ico"
+    },
+    {
+      "id": "ColorfindTrickle",
+      "name": "ColorfindTrickle",
+      "url": "https://colorfind.trickle.host/",
+      "description": "看看你对颜色的敏感度吧",
+      "category": "SlackOff",
+      "icon": "icon/ColorfindTrickle.png"
     },
     {
       "id": "duoduozhuiju",
