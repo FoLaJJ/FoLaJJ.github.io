@@ -434,6 +434,7 @@ const siteDataConfig = {
     ===================================================================================
     ================================CampusWelfare======================================
     */
+    
     {
       "id": "futurecv",
       "name": "未来简历",
@@ -475,6 +476,14 @@ const siteDataConfig = {
       "icon": "icon/1005Cloudreve.ico"
     },
     {
+      "id": "1005ImageStudio",
+      "name": "1005-image",
+      "url": "https://165.154.162.3/studio/",
+      "description": "1005ImageStudio",
+      "category": "CampusWelfare",
+      "icon": "icon/1005ImageStudio.ico"
+    },
+    {
       "id": "cchpshkong",
       "name": "cchp",
       "url": "https://cchp.shkong.com/",
@@ -504,6 +513,22 @@ const siteDataConfig = {
     ===================================================================================
     ========================================Server=====================================
     */
+    {
+      "id": "vercel",
+      "name": "vercel",
+      "url": "https://vercel.com/",
+      "description": "免费的部署服务谁不想要呢？",
+      "category": "Server",
+      "icon": "icon/vercel.ico"
+    },
+    {
+      "id": "upstash",
+      "name": "upstash",
+      "url": "https://upstash.com/",
+      "description": "upstash有免费的数据存储额度",
+      "category": "Server",
+      "icon": "icon/upstash.png"
+    },
     {
       "id": "UCloud",
       "name": "UCloud",
