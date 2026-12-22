@@ -35,7 +35,8 @@ KB.register({
       a: [
         "第一件：<b>写 CLAUDE.md</b>——把别人猜不到的东西写进去：构建/测试/lint 命令、目录约定、不要碰的生成目录、提交规范。用 /init 生成骨架再删减。",
         "第二件：<b>配权限白名单</b>——在 .claude/settings.json 里把 <code>Bash(npm test)</code>、<code>Bash(git status)</code>、<code>Read(*)</code> 这类高频只读命令放进 permissions.allow，消掉 80% 的确认弹窗。",
-        "第三件：<b>配一个 PostToolUse hook</b>——matcher 用 <code>Edit|Write</code>，命令跑 formatter；这样「Claude 忘了格式化」这个高频抱怨一次性根治。"
+        "第三件：<b>配一个 PostToolUse hook</b>——matcher 用 <code>Edit|Write</code>，命令跑 formatter；这样「Claude 忘了格式化」这个高频抱怨一次性根治。",
+        "权限模式是信任旋钮：默认逐次确认太烦、全放开太险，按动作可逆性分档（读放开、写确认、删除与推送禁止），而不是一刀切。"
       ],
       plus: "补一句组织纪律：<b>不相关任务之间用 /clear</b>，同一任务变长用 /compact；别指望一个会话从周一聊到周五。",
       warn: "上来就教 --dangerously-skip-permissions「省事」——把最危险的习惯传给新人。",
@@ -43,122 +44,20 @@ KB.register({
       why: "这三件事分别对应 agentic coding 的三个失败模式：<b>不知道怎么做</b>（缺记忆 → CLAUDE.md）、<b>做什么都卡一下</b>（缺信任 → allow 规则）、<b>做完了不合规</b>（缺硬约束 → hooks）。新人常见错误是先去调模型和调 prompt，那是第三优先级；配置的第一优先级是<b>把可被声明的事实与规则外置</b>，让模型不必猜、也不必被提醒。",
       num: "三件事：<b>CLAUDE.md 记忆 / permissions.allow 白名单 / PostToolUse 格式化 hook</b>；纪律是 <b>/clear 换任务、/compact 续任务</b>。"
     },
-    {      q: "同事让你背一遍 Claude Code 的内置工具清单。你说「背清单没意义」，那你讲什么？",
-      tag: "base",
-      a: [
-        "讲<b>分层</b>而不是清单：<b>文件层</b>（Read / Write / Edit / MultiEdit / NotebookEdit）、<b>检索层</b>（Glob 找文件、Grep 找内容）、<b>执行层</b>（Bash）、<b>网络层</b>（WebSearch / WebFetch）、<b>编排层</b>（Task 派子代理、TodoWrite 记任务）。",
-        "讲<b>设计取舍</b>：工具刻意做得<b>少而通用</b>——一个 Bash 就能覆盖绝大多数命令，而不是为 npm / git / docker 各做一个专用工具；代价是需要权限与沙箱兜底，收益是能力上限不会被工具集封死。",
-        "讲<b>扩展性</b>：真正缺的能力走 <b>MCP</b> 与自定义 slash command / skill 补，而不是往核心工具集里塞。"
-      ],
-      plus: "补一个细节显得真用过：<b>Edit 要求 old_string 唯一且精确匹配</b>，这逼着模型必须先 Read 再改，从机制上减少了「凭记忆改错文件」。",
-      warn: "背 10 个工具名却讲不出「为什么只有 Bash 一个执行工具」这个设计取舍。",
-      follow: "追问：既然 Bash 能力最强，为什么不干脆只用 Bash 而保留 Read/Edit？",
-      why: "工具集的设计哲学是<b>用少量通用原语换取能力上限</b>，再用权限与沙箱把风险兜住。对比「为每个场景做专用工具」的路线：后者安全可控但能力被工具集封死，前者能力开放但治理成本高。Claude Code 选了后者，因此它的复杂度主要不在工具实现，而在<b>权限判定、命令静态分析、沙箱隔离</b>——这也是面试真正值得展开的地方。",
-      num: "五层：<b>文件 / 检索 / 执行 / 网络 / 编排</b>；关键约束是 <b>Edit 的 old_string 必须唯一精确匹配</b>。"
-    },
-    {      q: "你让 Claude 重构十个文件，它每改一个就弹确认，你烦；全放开又怕它乱来。这个信任矛盾怎么破？",
-      tag: "base",
-      a: [
-        "用<b>权限模式（permission mode）</b>而不是「全开或全关」。默认档 <b>default</b> 每步询问；<b>acceptEdits</b> 自动批准文件编辑、但 shell 命令仍询问；<b>plan</b> 只读完全不能写；<b>bypassPermissions</b> 跳过全部检查（仅限隔离环境）。",
-        "日常推荐 <b>acceptEdits</b>：改文件是最频繁且最易审查的动作，放开它能消掉大部分弹窗；<b>rm / sudo / git push --force / curl</b> 这类高危 shell 仍由你把关。",
-        "再加一层 <b>allow 规则</b>：把 <code>Bash(npm test)</code>、<code>Bash(git diff *)</code> 之类高频安全命令写进白名单，剩下的才走询问。"
-      ],
-      plus: "补一句：<b>Shift+Tab 可在会话中途循环切换模式</b>，复杂改动先 plan 再 acceptEdits，比一路 default 高效得多。",
-      warn: "把 --dangerously-skip-permissions 当默认启动方式——等于放弃整个权限层，deny 规则也不再生效。",
-      follow: "追问：bypassPermissions 模式下 deny 规则还生效吗？",
-      why: "这是<b>信任的光谱而非开关</b>。权限模式定义的是「未被任何规则覆盖的动作」的默认行为，而 <b>allow/ask/deny 规则始终生效</b>、与模式叠加。所以正确心智模型是：<b>模式定基线，规则做例外，deny 是硬否决</b>。把这三件事分清楚，就能做到「90% 的动作不打扰我，10% 的危险动作一定有我」。",
-      num: "四档模式：<b>default / acceptEdits / plan / bypassPermissions</b>；规则优先级 <b>deny &gt; ask &gt; allow</b>；切换键 <b>Shift+Tab</b>。"
-    },
-    {      q: "仓库约定「用 pnpm 不用 npm」「别手改 migrations」，每次开新会话都要重复说。怎么根治？",
-      tag: "base",
-      a: [
-        "写进 <b>CLAUDE.md</b> 并提交到 git。它是<b>每次会话开始时自动加载的持久记忆</b>，本质是普通 Markdown，Claude 读它作为常驻指令，不是训练、也不是数据库。",
-        "写法要点：<b>一行一条事实</b>，不写解释不写历史，模型要的是规则不是理由；<b>只写它猜不到的</b>——构建/测试命令、目录约定、易踩的坑、架构决策。",
-        "验证办法：新开会话问一句「你知道这个项目的什么约定？」，它能原样复述说明加载成功；也可以用 <b>#</b> 快捷键在会话中随手追加一条。"
-      ],
-      plus: "重要边界：<b>CLAUDE.md 是上下文不是强制</b>——上下文一长，规则可能被稀释。真的一条都不能破的规则要放进 <b>hook</b>，用 exit 2 物理阻断。",
-      warn: "把密钥、超长代码块、随时会变的信息写进 CLAUDE.md——它会被提交进 git 且会过期。",
-      follow: "追问：CLAUDE.md 里的规则，Claude 一定会遵守吗？不遵守怎么办？",
-      why: "CLAUDE.md 解决的是<b>重复沟通成本</b>，但它有明确的能力边界：它是被「读进去的文本」，服从上下文衰减规律；而 hook 是<b>进程级的执行检查</b>，每一步都跑、模型无法绕过。所以分工是：<b>CLAUDE.md 写偏好与约定（软），hooks 写不可违反的约束（硬）</b>。面试能讲出这条边界，说明真踩过坑。",
-      num: "路径：<b>./CLAUDE.md 或 .claude/CLAUDE.md（提交进 git）</b>、<b>~/.claude/CLAUDE.md（个人全局）</b>；经验上限 <b>200 行以内</b>；<b># 快捷键</b> 可快速追加。"
-    },
-    {      q: "会话跑了两个小时，Claude 开始答非所问、响应也变慢。你判断是上下文问题，第一步该做什么？",
-      tag: "base",
-      a: [
-        "先看<b>上下文占用</b>再决定动作：Claude Code 会在接近窗口上限时<b>自动触发 autocompact</b>，你也可以随时手动执行 <b>/compact</b> 主动压缩。",
-        "如果任务已经做完、下一个是无相关任务，正确动作是 <b>/clear</b> 而不是 /compact——压缩是为了<b>续接同一个任务</b>，不是为了让会话长生不老。",
-        "如果改崩了想回滚到某个检查点，用 <b>Esc Esc（或 /rewind）</b> 回滚对话与代码状态，比让模型继续「再改一版」更省 token。"
-      ],
-      plus: "经验法则：<b>同一处错误让 Claude 改两次还没改对，就 /clear 重写一个更清晰的初始 prompt</b>，而不是继续迭代——继续迭代只会把失败的尝试也塞进上下文。",
-      warn: "上下文满了就一路 /compact 续着聊——把上个任务的残留一起压进摘要，越压越糊。",
-      follow: "追问：/compact 压缩掉的内容，怎么保证不丢关键约束？",
-      why: "上下文是<b>稀缺资源</b>而不是免费容器：它同时承担三件事——<b>模型注意力</b>（越满越容易忽略早期约束）、<b>延迟与成本</b>（每轮都要重发）、<b>缓存命中</b>（结构越稳定越省钱）。所以「先压缩」不是优化而是止损。而压缩顺序有讲究：<b>先 /clear 砍无关任务，再 /compact 续当前任务，最后才考虑回滚</b>，顺序反了会白花 token。",
-      num: "三个命令：<b>/clear（换任务）</b>、<b>/compact（续任务）</b>、<b>Esc Esc 或 /rewind（回滚）</b>；失败迭代 <b>2 次</b> 后重写 prompt。"
-    },
-    {      q: "你要在 CI 流水线里让 Claude Code 自动修一批 lint 报错，但它是交互式 REPL。怎么调用它？",
-      tag: "base",
-      a: [
-        "用 <b>headless 模式</b>：<code>claude -p \"修复 lint 报错\"</code>。参数 <b>-p / --print</b> 表示非交互、把结果打到 stdout 后退出。",
-        "无人值守必须补三样：<b>--allowedTools</b> 预批准它需要的工具（没人能点确认）、<b>--output-format json</b> 便于解析、<b>--max-turns</b> 防跑飞。",
-        "典型命令：<code>claude -p \"...\" --allowedTools \"Read,Edit,Bash\" --output-format json --max-turns 20</code>，把输出 JSON 交给后续步骤判定成败。"
-      ],
-      plus: "结构化输出里 <b>type:\"result\"</b> 那一条是完成信号，带 <b>total_cost_usd</b> 与 usage 字段，可以直接拿来做成本门禁和统计。",
-      warn: "CI 里用 --dangerously-skip-permissions 图省事——在共享 runner 上等于给任意代码执行权限。",
-      follow: "追问：批次跑了一半超时了，怎么保证重跑不会重复修改？",
-      why: "headless 的关键不是「不弹 UI」，而是<b>把交互式的信任模型换成声明式的信任模型</b>。交互式下信任来自你实时点确认；无人值守下没人点，所以必须<b>事先声明边界</b>——哪些工具可用（--allowedTools）、最多几轮（--max-turns）、最多花多少（--max-budget-usd）。这三件事不定，CI 里的 agent 就是一颗定时炸弹。",
-      num: "三件套：<b>-p / --print</b>、<b>--allowedTools</b>、<b>--max-turns</b>；输出格式 <b>text / json / stream-json</b>；成本字段 <b>total_cost_usd</b>。"
-    },
-    {      q: "你和 Claude 花了半天改完一个 bug，现在要它总结改动、跑测试、提 PR。有哪些现成入口，别再手打一遍？",
-      tag: "base",
-      a: [
-        "对话内：<b>/review</b> 让它审查自己的改动，<b>/commit</b> 或让它直接写 commit message；PR 描述可以让它基于 <code>git diff</code> 生成。",
-        "外部集成：装好 <b>gh CLI</b> 后，Claude 能直接开 PR / issue，避免走 API 撞未认证限流；仓库里装 GitHub App 后，<b>在 issue 或 PR 评论里 @claude</b> 就能触发一次任务。",
-        "验收环节：让它先跑一遍测试再总结，<b>给它一个可验证的信号</b>（测试退出码、构建产物、diff）比让它口头保证有效得多。"
-      ],
-      plus: "高阶做法：把这个流程固化成 <b>.claude/commands/ 下的自定义 slash command</b> 或 skill，一条命令跑完「跑测试 → 写总结 → 开 PR」，团队可复用。",
-      warn: "让 Claude 自己总结就算验收——没有测试/构建退出码这类客观信号，总结再漂亮也可能是幻觉。",
-      follow: "追问：你怎么验证它生成的 PR 描述和实际 diff 一致？",
-      why: "这里的核心是<b>把一次性对话沉淀为可复用资产</b>。同一个流程你第二次手打时，就应该变成 slash command（提示词模板）或 skill（带脚本的流程）。判断标准：<b>只在你脑子里、每次都要重说的 → CLAUDE.md；多步流程但偶尔才用的 → skill；每次都要自动发生的 → hook</b>。这是 Claude Code 三层扩展的分工。",
-      num: "入口：<b>/review</b>、<b>/commit</b>、<b>gh CLI</b>、<b>@claude</b> 触发；沉淀位置 <b>.claude/commands/</b> 与 <b>.claude/skills/</b>。"
-    },
-    {      q: "monorepo 里 Claude Code 频繁读错文件，还把别的包的规则套过来。CLAUDE.md 该怎么分层？",
-      tag: "adv",
-      a: [
-        "先利用<b>目录就近加载</b>：Claude Code 会读取工作目录及其上级的项目记忆，并<b>在真正触及某个子目录时懒加载该目录下的 CLAUDE.md</b>。所以把包级约定写在 <code>packages/foo/CLAUDE.md</code>，而不是全堆在根上。",
-        "根 CLAUDE.md 只放<b>全仓库通用且它猜不到的</b>：包管理器、构建编排命令、跨包依赖规则、提交规范；包级文件放该包的技术栈与禁令。",
-        "大仓库用 <b>claudeMdExcludes</b> 显式排除不该加载的路径（例如其他团队的目录），避免启动时被一堆无关记忆占满窗口。"
-      ],
-      plus: "更精细的做法是用 <b>.claude/rules/*.md</b> 并在 frontmatter 里写 <b>paths</b> 字段（如 <code>src/api/**/*.ts</code>），让规则只在命中路径时加载——这是 monorepo 下控制基线体积的关键手段。",
-      warn: "把所有包的约定合并成一个根目录巨型 CLAUDE.md——每次会话都全量加载，规则还互相污染。",
-      follow: "追问：怎么确认某次会话到底加载了哪些记忆文件？",
-      why: "monorepo 的上下文爆炸来自<b>基线体积随规模线性增长</b>：根记忆 + 所有包记忆若全量加载，任务还没开始窗口就去了三分之一。解法是<b>把全量加载改成条件加载</b>——目录就近懒加载解决空间维度，rules 的 paths 字段解决语义维度，claudeMdExcludes 解决噪音维度。三者配合，才能让「仓库多大」和「会话基线多大」解耦。",
-      num: "三手段：<b>子目录 CLAUDE.md 懒加载</b>、<b>.claude/rules/ + paths frontmatter</b>、<b>settings 里的 claudeMdExcludes</b>；记忆目标 <b>200 行以内</b>。"
-    },
     {      q: "面试官问「CLAUDE.md 有几个层级，谁覆盖谁？」你答完之后，最好再补哪一句？",
       tag: "adv",
       a: [
         "四层从低到高：<b>managed（企业托管，如 /etc/claude-code/CLAUDE.md）</b> → <b>user（~/.claude/CLAUDE.md）</b> → <b>project（./CLAUDE.md 或 .claude/CLAUDE.md，提交进 git）</b> → <b>local（CLAUDE.local.md，gitignored）</b>。",
         "关键机制：它们不是「选一个」，而是<b>全部合并</b>；层级只是决定<b>加载顺序与优先级</b>——越靠后加载的越具体，模型越倾向遵循。项目记忆内部，<b>离当前工作目录越近的文件优先级越高</b>。",
-        "补充点：<b>.claude/rules/ 下的所有 .md 都会被加载</b>，是拆分长指令的推荐位置，不用把根目录文件撑大。"
+        "补充点：<b>.claude/rules/ 下的所有 .md 都会被加载</b>，是拆分长指令的推荐位置，不用把根目录文件撑大。",
+        "记忆文件本身分四层落地：企业级/用户级全局、项目根目录、子目录按需加载；monorepo 里把通用规范放根、包级约定放子目录，别用一份巨型文件覆盖所有包。长度上单文件控制在 200 行内，只写「模型猜不到」的约定（测试命令、目录禁区、命名特例），超了就拆成 @import 或 skills。",
+        "它和 system prompt 是分工关系：system prompt 是产品方写死的规则，CLAUDE.md 是项目方注入的上下文，后者不覆盖前者，冲突时以上层规则为准。"
       ],
       plus: "值得补的那句：<b>CLAUDE.local.md 这种「本地文件」在 git worktree 场景下会丢失或不随分支走</b>，推荐改用 <b>@~/.claude/my-preferences.md</b> 导入个人偏好——import 能跨 worktree 存活。",
       warn: "说「user 覆盖 project」——实际是合并叠加，且 project 内越靠近 cwd 优先级越高。",
       follow: "追问：企业托管的 CLAUDE.md 和普通项目文件冲突时怎么处理？",
       why: "分层的目的不是覆盖而是<b>叠加</b>：企业定底线（合规、禁止外发）、项目定事实（命令、目录）、个人定偏好（风格、编辑器）。如果设计成「上层覆盖下层」，企业策略就会被个人文件一句话干掉，这在企业场景不可接受。所以正确理解是<b>合并 + 优先级</b>，而 managed 层之所以特殊，是因为它由 IT 部署、用户改不了。",
       num: "四层：<b>managed &gt; user &gt; project &gt; local（优先级从低到高排列，合并而非覆盖）</b>；个人偏好推荐 <b>@~/.claude/xxx.md 导入</b>。"
-    },
-    {      q: "你的 CLAUDE.md 已经 400 行了，模型开始忽略中间的规则。除了删，还有什么结构化的改法？",
-      tag: "adv",
-      a: [
-        "拆到 <b>.claude/rules/</b>：该目录下的 <b>所有 .md 都会被加载</b>，按主题分成 style.md、testing.md、security.md 等，既好维护又便于定位。",
-        "给规则加 <b>paths frontmatter</b>：在文件头写 <code>paths: [\"src/api/**/*.ts\"]</code>，规则只在模型处理匹配文件时生效，把全量基线变成条件基线。",
-        "把「多步操作流程」移出记忆，改成 <b>.claude/skills/&lt;name&gt;/SKILL.md</b>——skill 只在被调用时加载，不占用每次会话的基线。"
-      ],
-      plus: "判断口诀：<b>事实与禁令 → 记忆；步骤与流程 → skill；必须自动发生 → hook；只是你个人偏好 → ~/.claude/CLAUDE.md 或 import 个人文件</b>。",
-      warn: "把 CLAUDE.md 拆成 rules 目录后以为会自动少加载——默认全部加载，不加 paths 等于白拆。",
-      follow: "追问：rules 里的两条规则互相矛盾时，模型会听谁的？",
-      why: "长 CLAUDE.md 的失效机制有两条，都要对症下药：一是<b>注意力稀释</b>——上下文里条目越多，单条被遵循的概率越低；二是<b>无关噪音</b>——改前端时加载后端规则纯属浪费。所以拆分解决不了稀释，必须靠<b>条件加载</b>削减绝对体积，靠<b>流程外置</b>把低频内容移出常驻区。目标不是「写得更短」，而是「基线只装这次用得上的」。",
-      num: "目标 <b>200 行以内</b>；<b>.claude/rules/*.md 全量加载</b>；<b>paths frontmatter</b> 支持 glob 与花括号展开；skill 目录格式固定为 <b>skills/&lt;name&gt;/SKILL.md</b>。"
     },
     {      q: "你和 Claude 反复纠正「测试要跑 pnpm vitest 而不是 npm test」，第三次了。怎么让它自己记住？",
       tag: "adv",
@@ -178,39 +77,14 @@ KB.register({
       a: [
         "机制：<b>autocompact 是水位线触发的自动摘要</b>——接近窗口上限时，Claude Code 自动把较早的对话与工具输出压成摘要，保留近期内容，让任务能继续跑而不中断。",
         "与手动 <b>/compact</b> 的关系：autocompact 是兜底（你不作为也会发生），/compact 是主动（你在合适时机做，能选摘要重点）；两者都会<b>重新从磁盘读回 CLAUDE.md</b>，所以记忆不会因压缩丢失。",
-        "代价：摘要必然<b>损失细节</b>——被压掉的具体报错栈、某次失败尝试的教训、临时的文件名，都可能消失。"
+        "代价：摘要必然<b>损失细节</b>——被压掉的具体报错栈、某次失败尝试的教训、临时的文件名，都可能消失。",
+        "压缩前先把关键决策、已改文件、失败教训写进文件或摘要再压；压缩后先验证关键约束还在。"
       ],
       plus: "关键补丁：<b>CLAUDE.md 在 /compact 之后会被重新读取</b>，所以硬约束放记忆里是安全的；真正危险的是只存在于对话中的临时约定。",
       warn: "以为压缩后 Claude 还记得「刚才说的那个临时约定」——只存在于对话里的东西最先被压掉。",
       follow: "追问：压缩之后发现它忘了关键约束，你有什么补救动作？",
       why: "autocompact 的设计权衡是<b>用信息损失换任务连续性</b>：不压缩任务直接中断，压缩则可能丢细节。它把「要不要压缩」自动化，是因为大部分用户不会主动管理上下文；但它<b>无法自动判断什么重要</b>，所以摘要质量取决于前期结构——如果你把关键决定都写在记忆或 todo 里，压缩就安全；如果全靠对话口口相传，压缩就是灾难。",
       num: "要点：<b>autocompact 兜底、/compact 主动</b>；<b>CLAUDE.md 压缩后重读不丢</b>；损失的是对话中的临时细节。"
-    },
-    {      q: "你要把一次长会话压缩掉 80%，但又怕丢掉关键决策和失败教训。压缩前应该先做哪几件事？",
-      tag: "adv",
-      a: [
-        "第一件：<b>把关键结论外置</b>——把本次会话确定的架构决策、接口约定、踩过的坑追加进 <b>CLAUDE.md 或 .claude/rules/</b>，因为它们压缩后会重读，不会丢。",
-        "第二件：<b>让 Claude 先写一份结构化交接摘要</b>（改了哪些文件、当前状态、下一步、未解决的问题），再执行 /compact；这份摘要会成为压缩后上下文的地基。",
-        "第三件：<b>先砍后压</b>——用 /clear 清掉无关任务、把大工具输出（全仓库 grep、超长日志）单独截断，再做压缩，摘要的输入更干净。"
-      ],
-      plus: "顺序很重要：<b>外置 → 写交接 → 砍噪音 → /compact</b>。反过来先压再补，等于让模型在丢失细节后再回忆细节，质量差很多。",
-      warn: "直接 /compact 然后指望模型「应该还记得」——摘要不会偏爱你的关键决策。",
-      follow: "追问：压缩后怎么快速验证它没丢关键约束？",
-      why: "压缩的信息损失<b>不可控但可前置</b>。摘要器只能基于已有文本做取舍，它不知道你心里哪条重要，所以<b>把重要的东西提前移到「不会被压的区域」</b>才是根本解：记忆区（压缩后重读）、交接摘要区（压缩输入的最近内容）、todo 区（显式任务状态）。这也解释了为什么 TodoWrite 不只是 UI 装饰——它是抗压缩的显式工作记忆。",
-      num: "三步：<b>结论外置到 CLAUDE.md / rules</b> → <b>写交接摘要</b> → <b>/clear 与截断噪音后 /compact</b>。"
-    },
-    {      q: "面试官追问「为什么说上下文是稀缺资源？」除了窗口大小，你还能讲出哪几层账？",
-      tag: "deep",
-      a: [
-        "第一层 <b>容量账</b>：主 flow 模型上下文约 <b>200K token</b>（长上下文版本可达 1M），工具输出、文件内容、对话历史全在同一份预算里竞争，一次全仓库 grep 就能吃掉一大截。",
-        "第二层 <b>注意力账</b>：窗口越满，模型对<b>早期指令的遵循度越低</b>——这就是 CLAUDE.md 写在开头却会「忘」的原因，不是模型任性，是长上下文的注意力衰减。",
-        "第三层 <b>成本与延迟账</b>：每轮都要重发整段前缀，基线越大越慢越贵；好消息是<b>稳定的前缀能命中 prompt caching</b>，所以结构稳定的上下文反而省钱。"
-      ],
-      plus: "落地结论：<b>上下文管理的目标不是「塞满」而是「让每一轮的前缀都小而稳定」</b>——这直接决定了成本、延迟和指令遵循率三件事。",
-      warn: "只讲「200K 会满」——容量只是最表层的那一层账。",
-      follow: "追问：prompt caching 和上下文结构稳定有什么关系？",
-      why: "「上下文是稀缺资源」是 agentic coding 的<b>第一性约束</b>，它同时是容量约束、质量约束和成本约束。三者还互相拉扯：为了省钱砍上下文会丢信息；为了保信息堆上下文会掉遵循率、涨延迟。因此工程手段都围绕<b>削减基线体积 + 提高信息密度 + 保持前缀稳定</b>展开——子代理隔离、规则条件加载、压缩、缓存友好结构，本质上都是同一件事的不同切面。",
-      num: "三层账：<b>容量（约 200K，长上下文本可达 1M）/ 注意力衰减 / 成本与缓存</b>；管理目标是<b>小而稳定的前缀</b>。"
     },
     {      q: "你配了 Bash(npm test) 白名单，Claude 加个 -C /path 就失配又来问你。怎么配才稳？",
       tag: "adv",
@@ -230,39 +104,14 @@ KB.register({
       a: [
         "四个位置：<b>~/.claude/settings.json</b>（用户全局）、<b>.claude/settings.json</b>（项目共享，提交进 git）、<b>.claude/settings.local.json</b>（项目个人，gitignored）、<b>managed policy</b>（企业部署，如 /etc/claude-code/ 或系统级目录）。",
         "优先级：<b>managed &gt; local &gt; project &gt; user</b>。同键覆盖，<b>但 hooks 是合并而非替换</b>——各层钩子会一起跑，这点常被误解。",
-        "分工建议：企业放合规与硬约束（managed），团队放共享 hook 与命令白名单（project 提交），个人放自己的 allow 与模型偏好（local / user）。"
+        "分工建议：企业放合规与硬约束（managed），团队放共享 hook 与命令白名单（project 提交），个人放自己的 allow 与模型偏好（local / user）。",
+        "配置文件本身也是攻击面：settings.json 可能被 hook 或工具改写，应纳入版本管理、变更走 diff 审阅，并用权限限制防止 Agent 自改；企业统一下发用 managed settings 锁定关键项。"
       ],
       plus: "实践细节：项目级 settings 里 hook 路径<b>用相对路径</b>（<code>.claude/hooks/guard.sh</code>），否则换台机器就失效；敏感的个人配置永远放 local 并确认已 gitignore。",
       warn: "以为项目 settings 会替换用户 settings 的 hooks——实际是合并，两层都跑。",
       follow: "追问：怎么在会话里audit当前生效的所有 hook 与规则？",
       why: "分层配置的本质是<b>把「谁能改什么」映射到文件系统权限</b>：企业层开发者改不动，项目层走 code review，个人层不进 git。这个设计让治理成本接近零——不需要额外平台，靠 git 与文件权限就完成了策略分发。唯一需要注意的是 hooks 合并语义：如果按「覆盖」理解，会出现「我明明改了配置怎么旧钩子还在跑」的困惑。",
       num: "优先级 <b>managed &gt; local &gt; project &gt; user</b>；<b>hooks 跨层合并，其他键覆盖</b>；<b>deny 规则跨层最高</b>。"
-    },
-    {      q: "同事问「既然有 permissions.deny，为什么还要 hooks？」你怎么一句话讲清两者的分工？",
-      tag: "deep",
-      a: [
-        "一句话：<b>deny 是按名字匹配的事前否决，hook 是按内容判断的生命周期钩子</b>——前者回答「这个工具能不能用」，后者回答「这一步该不该发生、发生后要做什么」。",
-        "能力差异：deny 只能基于 <b>工具名 + glob 参数</b> 做静态匹配；hook 能拿到<b>完整的 tool_input JSON</b>，可做任意逻辑判断，还能<b>修改输入</b>（updatedInput）或<b>在事后触发动作</b>。",
-        "时机差异：deny 只在权限判定环节生效；hook 覆盖 <b>PreToolUse / PostToolUse / PermissionRequest / UserPromptSubmit / Stop / SubagentStop / SessionStart</b> 等完整生命周期。"
-      ],
-      plus: "典型分工举例：<b>禁止改 migrations 目录 → deny 或 PreToolUse hook（要可靠就用 hook）</b>；<b>每次改完文件自动 prettier → PostToolUse hook</b>；<b>结束时重跑测试不过就不许收工 → Stop hook</b>。",
-      warn: "用 deny 去拦截「命令里包含某个子串」这类复杂条件——glob 做不到，必须 hook。",
-      follow: "追问：hook 返回 allow，但企业层有 deny 规则，最终结果是什么？",
-      why: "这是<b>声明式配置 vs 命令式扩展</b>的经典分野。声明式（allow/ask/deny）优点是易读、易审计、开销低，缺点是表达能力受限于模式匹配；命令式（hook）优点是图灵完备、可执行副作用，缺点是难审计、有性能与安全成本。成熟的治理是<b>用声明式覆盖 80% 的常见情况，用命令式守住那 20% 必须成立的不变量</b>，而不是二选一。",
-      num: "分工：<b>deny = 静态匹配事前否决；hook = 全生命周期 + 可读 JSON + 可改输入 + 可做事后动作</b>。"
-    },
-    {      q: "Claude 读第三方 README 修 bug，你怕恶意指令被执行。注入风险在哪？",
-      tag: "adv",
-      a: [
-        "风险升级点：<b>agent 有执行权</b>。普通聊天机器人的注入最多骗到一段文本，agentic coding 工具被注入则可能<b>直接导致文件被改、命令被执行、密钥被外发</b>。",
-        "注入载体非常多：<b>README、issue/PR 评论、被读取的源码注释、依赖包内容、WebFetch 抓回的网页、工具返回的报错信息</b>——任何进入上下文的外部文本都是潜在载体。",
-        "防护手段：<b>敏感操作必须权限确认</b>；把 <code>.env</code>、<code>secrets/**</code> 放进 <b>permissions.deny</b> 让它们根本进不了上下文；用 <b>PreToolUse hook</b> 拦截外发类命令（curl、nc、git push）；沙箱兜底。"
-      ],
-      plus: "流程层面的防护同样重要：<b>不可信仓库先在容器或 worktree 里跑</b>、<b>改动一律先看 diff 再合</b>、<b>CI 里绝不 bypassPermissions</b>。技术防线之外， review 是最后一道。",
-      warn: "认为「模型足够聪明就不会被骗」——注入成功率与模型智能无单调关系，必须靠机制。",
-      follow: "追问：如果注入指令伪装成你自己的 CLAUDE.md 规则，怎么区分？",
-      why: "提示注入在 agentic setting 下从「内容安全问题」升级为「权限提升问题」，因为<b>数据通道与指令通道没有边界</b>——模型读到的一段文字同时可能是要执行的指令。目前没有彻底解法，工程上只能做<b>纵深防御</b>：减少不可信内容进入（deny 敏感路径）、限制被注入后的破坏半径（沙箱、权限、hook）、以及事后可审计（diff review、transcript）。接受「无法根治，只能收敛影响」是成熟回答。",
-      num: "防护清单：<b>deny 敏感路径 / 敏感操作强制确认 / PreToolUse 拦截外发命令 / 沙箱 / 容器与 worktree 隔离 / diff review</b>。"
     },
     {      q: "你要给团队配一套 Claude Code 自动化，先要理清 hooks 能挂在哪些事件上。请列出事件与典型用途。",
       tag: "adv",
@@ -282,7 +131,8 @@ KB.register({
       a: [
         "因为<b>只有 exit 2 表示阻断</b>：<b>exit 0 = 放行（默认）</b>，<b>exit 2 = 阻断并把 stderr 作为错误信息回传给模型</b>，<b>exit 1 及其他非零码 = hook 自身出错，被静默忽略、动作照常执行</b>。",
         "这是刻意的设计：<b>出 bug 的 hook 不应该让整个工具瘫痪</b>。所以脚本崩溃、命令不存在、依赖缺失都退化为「不拦截」，而不是「全拦截」。",
-        "要精细控制则退 0 并往 stdout 打 JSON：PreToolUse 用 <b>hookSpecificOutput.permissionDecision</b>（allow/deny/ask）+ reason；PostToolUse 与 Stop 用顶层 <b>decision: \"block\"</b>。"
+        "要精细控制则退 0 并往 stdout 打 JSON：PreToolUse 用 <b>hookSpecificOutput.permissionDecision</b>（allow/deny/ask）+ reason；PostToolUse 与 Stop 用顶层 <b>decision: \"block\"</b>。",
+        "hook 执行模型还有几个坑：并行触发、重复事件去重、超时默认放行、以及 hook 自身的安全（别把用户输入拼进 shell）。"
       ],
       plus: "重要限制：<b>exit 2 时 JSON 会被忽略</b>，两种返回方式不要混用。另外 <b>hook 返回 allow 不能压过 deny 规则</b>——任何层（含 managed）的 deny 都优先。",
       warn: "用 exit 1 表达阻断，或者 exit 2 的同时还打印 JSON 指望被读取。",
@@ -290,25 +140,13 @@ KB.register({
       why: "退出码语义是<b>故障安全（fail-open）与故障封闭（fail-closed）的取舍</b>。安全直觉会说 hook 出错就该阻断，但那会让一个拼写错误直接冻结所有人的工作流，实际运维中不可接受。Claude Code 选择 <b>fail-open + 单一明确阻断码</b>：只有作者显式写 exit 2 才阻断，其余一切异常都不改变既有行为。代价是安全人员必须额外保证 hook 的健壮性，不能依赖「出错即安全」。",
       num: "退出码：<b>0 放行 / 2 阻断（stderr 回传）/ 1 及其他 = 忽略</b>；<b>exit 2 时忽略 JSON</b>；<b>默认超时 60 秒</b>；<b>多个匹配 hook 并行执行、相同命令自动去重</b>。"
     },
-    {      q: "团队抱怨「Claude 改完代码总是忘了跑 prettier」。用 hook 一次性根治，你怎么配？",
-      tag: "adv",
-      a: [
-        "在 <b>.claude/settings.json</b> 配 <b>PostToolUse</b>，matcher 用 <b>Edit|Write</b>，命令为 <code>npx prettier --write \"${tool_input.file_path}\"</code>。",
-        "hook 通过 <b>stdin 收到 JSON</b>（含 session_id、transcript_path、cwd、tool_name、tool_input、tool_result），用 <code>jq</code> 取字段即可；这样每个被编辑的文件都会被自动格式化，<b>不依赖模型记得</b>。",
-        "项目级配置里 hook 路径<b>用相对路径</b>（<code>.claude/hooks/lint.sh</code>）并用 <b>${CLAUDE_PROJECT_DIR}</b> 定位项目根，保证团队每台机器都能跑。"
-      ],
-      plus: "进阶：把「跑测试」放到 <b>Stop hook</b>——Claude 想结束时就跑一遍，失败则 <b>decision:block</b> 强制它继续修。这比 PostToolUse 跑测试省很多 token（不必每改一个文件就跑一次）。",
-      warn: "把 npm test 也放进 PostToolUse——每改一个文件跑一次全量测试，会话会被拖垮。",
-      follow: "追问：formatter 改了文件后，Claude 上下文里的文件内容是不是就过期了？",
-      why: "这里体现了 hook 相对「写在 CLAUDE.md 里提醒它」的根本优势：<b>提醒是概率性的，钩子是确定性的</b>。模型在长上下文后会忽略指令、在赶任务时会跳过步骤；而 hook 由运行时在每次工具调用后执行，<b>模型无法绕过</b>。选型上还要注意频率——<b>高频低成本动作放 PostToolUse（格式化），低频高成本动作放 Stop（测试、构建）</b>，放反了会严重拖慢会话。",
-      num: "配置：<b>PostToolUse + matcher \"Edit|Write\"</b>；环境变量 <b>CLAUDE_PROJECT_DIR</b>；<b>stdin 收 JSON</b>；<b>默认超时 60s</b>；验收放 <b>Stop + decision:block</b>。"
-    },
     {      q: "要保住「绝不删库、绝不 force push、绝不读 .env」，用 hook 写在哪一层、怎么判定？",
       tag: "adv",
       a: [
         "写在 <b>PreToolUse</b>，matcher 为 <b>Bash</b>（也可加 Edit|Write 做路径管控）。规则性强的部分优先用 <b>permissions.deny</b>；<b>需要逻辑判断的部分用 hook</b>，两者叠加。",
         "判定脚本从 stdin 读 JSON，取 <code>.tool_input.command</code>，用正则/子串匹配 <code>rm -rf</code>、<code>sudo</code>、<code>git push --force</code>、<code>curl</code> 外发等模式，命中则 <b>exit 2</b> 并把原因打到 stderr 回传给模型。",
-        "敏感文件读取用 deny 更简洁：<code>Read(./.env)</code>、<code>Read(./.env.*)</code>、<code>Read(./secrets/**)</code>——既挡住读取，也避免密钥进入上下文和外发。"
+        "敏感文件读取用 deny 更简洁：<code>Read(./.env)</code>、<code>Read(./.env.*)</code>、<code>Read(./secrets/**)</code>——既挡住读取，也避免密钥进入上下文和外发。",
+        "同一套路可以套在任何「每次都要提醒」的规范上：改完自动跑 prettier（PostToolUse）、提交前跑 lint、禁止读 .env（PreToolUse 拦截），比在 CLAUDE.md 里写十遍可靠。"
       ],
       plus: "别忘了自保：<b>Claude 能用 Edit 改 settings.json 从而卸掉你的 hook</b>。用 <b>/hooks</b> 菜单 review 变更（直接改 hook 配置需在该菜单确认），或再加一条 hook 拦截对 CLAUDE.md 与 settings 文件的编辑。",
       warn: "只配 hook 就以为万无一失——Claude 可能 Edit 掉 settings.json，配置自身也需保护。",
@@ -334,7 +172,8 @@ KB.register({
       a: [
         "直接收益：<b>子代理在自己的上下文窗口里工作，只把结论摘要回传主会话</b>。调研时读的 40 个文件、试错的日志，都不会污染主上下文。",
         "质量收益：<b>隔离带来独立性</b>。子代理没有主会话的既有成见，做对抗性审查时不会因为「这是我刚写的」而自我辩护——独立上下文能发现实现者合理化掉的问题。",
-        "成本收益：主上下文越小越稳，<b>前缀小 → 每轮重发便宜、缓存命中率高、指令遵循度好</b>；把探索性工作外置是控制主上下文体积最有效的手段。"
+        "成本收益：主上下文越小越稳，<b>前缀小 → 每轮重发便宜、缓存命中率高、指令遵循度好</b>；把探索性工作外置是控制主上下文体积最有效的手段。",
+        "并行不是免费的：子 Agent 各自要重新读上下文，协调与汇总都有开销，主 Agent 的注意力仍是最稀缺资源（实践中同时盯 3–5 个会话已是上限），所以「无限并行、效率线性提升」是误区。"
       ],
       plus: "反过来说代价：<b>子代理看不到主会话的细节，需要你把任务描述写清楚</b>；且它的消耗计入同一份用量限额，不是免费的并行算力。",
       warn: "以为子代理是「并行省钱」的手段——它省的是主上下文，不省 token 总量，计费仍归同一会话。",
@@ -373,26 +212,14 @@ KB.register({
       a: [
         "共同点：都能被 <code>/name</code> 触发，都是 Markdown 提示词文件，都能带参数。",
         "关键差异在<b>加载时机</b>：<b>slash command 通常需要你显式调用</b>；<b>skill 由 Claude 根据 description 自主判断何时调用</b>，也可以你手动调用。skill 的目录格式固定为 <b>skills/&lt;name&gt;/SKILL.md</b>，可附带脚本与参考资料。",
-        "另一个差异：<b>skill 支持渐进加载</b>——先只有描述进上下文，命中后才加载正文，因此对上下文更友好；适合承载较长、较复杂的流程。"
+        "另一个差异：<b>skill 支持渐进加载</b>——先只有描述进上下文，命中后才加载正文，因此对上下文更友好；适合承载较长、较复杂的流程。",
+        "人主动触发的快捷模板（/review、/fix-lint 这类）用 command；需要模型自己判断何时用、带脚本与渐进披露的能力用 skill。团队复用流程时 command 当入口、skill 装能力，两者不冲突。"
       ],
       plus: "选择口诀：<b>确定由人触发、短小直接 → slash command；希望模型自己判断何时用、流程复杂还带脚本 → skill；每次必须自动发生、无需触发 → hook</b>。",
       warn: "把 skill 目录写成 <code>skills/xxx.md</code> 单文件——只认目录格式，单文件不会被加载。",
       follow: "追问：skill 的 description 写得不好会有什么后果？",
       why: "三者的分野其实是<b>触发权归属</b>与<b>加载成本</b>的二维划分。触发权在人 → command；触发权在模型 → skill；无需触发 → hook。加载成本上，常驻的记忆最贵、command 次之、skill 最省（按需）。所以一个成熟的仓库里，<b>高频硬知识在 CLAUDE.md、交互流程在 command、专家能力在 skill、不变量在 hook</b>，四类资产各司其职，不能互相替代。",
       num: "目录：<b>.claude/commands/</b> 与 <b>.claude/skills/&lt;name&gt;/SKILL.md</b>；SKILL.md 用 <b>YAML frontmatter</b> 配 name/description；skill 支持<b>按需加载与附带脚本</b>。"
-    },
-    {      q: "你想让「跑测试 → 修 lint → 写 PR 描述」这条流程在团队里复用，且带脚本。做成什么形态最合适？",
-      tag: "adv",
-      a: [
-        "做成 <b>skill</b>：在 <b>.claude/skills/pr-prep/SKILL.md</b> 写流程说明，并把实际脚本放在同目录下，SKILL.md 里引用相对路径调用。",
-        "frontmatter 里把 <b>description</b> 写成明确的触发条件（如「准备提交或开 PR 前使用」），让 Claude 能自主判断何时启用，也可以 <code>/pr-prep</code> 手动触发。",
-        "提交进 git 让团队共享；需要覆盖个人差异的部分，通过 <b>@~/.claude/xxx.md</b> 导入个人偏好，而不是改共享 skill。"
-      ],
-      plus: "把可验证性写进 skill：<b>流程每一步都要有客观信号</b>（测试退出码、lint 退出码、diff 输出），并规定「信号不通过就不许进入下一步」——这比让模型口头汇报可靠得多。",
-      warn: "把长流程写进 CLAUDE.md「方便它看到」——常驻成本远大于收益。",
-      follow: "追问：skill 里的脚本失败了，Claude 会怎么处理？你怎么让它不瞎改脚本？",
-      why: "带脚本的多步流程最忌讳放进 CLAUDE.md：它会<b>常驻占用每次会话的基线</b>，而这类流程 90% 的会话用不到。skill 的按需加载正好匹配。同时把脚本与提示词放在同一目录，解决了「提示词描述流程、脚本保证确定性」的配合问题——<b>提示词负责编排与判断，脚本负责确定性执行</b>，这也是 agent 工程里最稳的分工。",
-      num: "形态：<b>.claude/skills/&lt;name&gt;/SKILL.md + 同目录脚本</b>；<b>frontmatter 决定触发</b>；共享进 git，个人差异用 <b>@ 导入</b>。"
     },
     {      q: "你要做一个跨十个文件的大重构，直接让 Claude 改你心里没底。plan mode 怎么用才对？",
       tag: "adv",
@@ -433,44 +260,19 @@ KB.register({
       why: "把 agent 接进 CI 的本质是<b>把「人点确认」换成「工作流声明边界」</b>，所以生产化的重点不在 prompt 而在治理：<b>谁能触发</b>（权限收敛到可写成员，否则外部评论就是注入入口）、<b>能做什么</b>（allowedTools）、<b>能跑多久花多少</b>（timeout、max-turns、max-budget-usd）、<b>能否追溯</b>（PR diff、日志）。少任何一项，agent 在 CI 里都是不可控的。",
       num: "关键项：<b>anthropics/claude-code-action</b>、<b>/install-github-app</b>、<b>@claude 触发</b>、<b>ANTHROPIC_API_KEY 存 secret</b>、<b>--allowedTools + --max-turns</b>。"
     },
-    {      q: "团队有人只用终端、有人离不开 IDE。Claude Code 在 IDE 里的集成形态是什么，有什么取舍？",
-      tag: "adv",
-      a: [
-        "形态：<b>VS Code / JetBrains 插件</b>把 Claude Code 的会话挂进侧边栏，<b>改动以 diff 形式在编辑器里呈现</b>，选中代码可直接提问。",
-        "底层：<b>仍是同一个 CLI 进程在跑</b>，插件是它的一个前端；因此 CLAUDE.md、settings、hooks、subagents 全部照常生效，不需要两套配置。",
-        "取舍：<b>IDE 优势是 diff 可视化与选区上下文</b>（审查体验好）；<b>终端优势是可脚本化、可并行、可进 CI</b>。"
-      ],
-      plus: "推荐工作流：<b>日常改动在 IDE 里看 diff 审查，批处理与 CI 走终端 headless</b>。二者共用一套配置，所以团队规范只需维护一份。",
-      warn: "以为 IDE 版是另一套产品、要另外配一套规则与钩子——实际共用同一份配置。",
-      follow: "追问：IDE 里触发的会话能拿到编辑器当前选区吗？",
-      why: "「一个内核、多个前端」是架构上的关键设计：<b>agent 的能力与治理在 CLI 内核里，IDE 只是渲染与输入法</b>。这带来的最大好处是<b>治理资产不分裂</b>——hooks、权限、记忆只有一份真源，不会因为有人用 IDE 就绕过约束。反面例子是某些工具把 agent 逻辑做进插件，导致 IDE 内外行为不一致、配置两套。",
-      num: "要点：<b>IDE 插件是 CLI 的前端</b>、<b>CLAUDE.md/settings/hooks 全部共用</b>、<b>diff 可视化是 IDE 的主要增益</b>。"
-    },
     {      q: "Claude Code 里 Sonnet / Opus / Haiku 怎么分工？一次会话里该怎么切换？",
       tag: "adv",
       a: [
         "大致分工：<b>Opus 适合复杂推理与架构决策</b>（方案设计、疑难 bug），<b>Sonnet 是日常编码的默认主力</b>（速度与质量平衡），<b>Haiku 适合高频轻量任务</b>（格式化、批量小改、子代理检索）。",
         "切换方式：启动时 <b>--model</b>（可用别名 sonnet/opus/haiku 或完整模型名），会话内用 <b>/model</b>；子代理可在 frontmatter 里单独指定 <b>model</b>。",
-        "混合用法：<b>主会话用 Sonnet，把检索类子代理指定为 Haiku 省钱</b>，遇到卡点再临时切 Opus，或给关键子代理单独指定 Opus。"
+        "混合用法：<b>主会话用 Sonnet，把检索类子代理指定为 Haiku 省钱</b>，遇到卡点再临时切 Opus，或给关键子代理单独指定 Opus。",
+        "thinking 机制同理：难题与调试开 extended thinking，机械改动关掉省 token。"
       ],
       plus: "配套参数：<b>--fallback-model</b> 在默认模型过载时降级；成本敏感场景用 <b>--max-budget-usd</b> 设单次上限；思考深度可用 <b>think / think hard / ultrathink</b> 这类提示词档位调节。",
       warn: "全程 Opus 求稳——成本与延迟大幅上升，编码质量增益有限；或全程 Haiku 求快——复杂推理掉档。",
       follow: "追问：子代理指定 haiku 但任务需要推理，会出现什么问题？",
       why: "模型路由的性价比关键在<b>把贵的算力放在决策点而不是执行点</b>。一次任务中真正需要强推理的通常只有「理解需求、设计方案、诊断疑难」几处，其余大量工作是检索、改写、跑命令——这些用更便宜的模型差别不大，但总量占比高。所以成熟用法是<b>主 agent 用中档、子代理按需降档、关键决策临时升档</b>，而不是全程最强模型。",
       num: "分工：<b>Opus 架构/疑难、Sonnet 日常主力、Haiku 高频轻量</b>；切换 <b>--model / /model / 子代理 model 字段</b>；配套 <b>--fallback-model、--max-budget-usd、ultrathink</b>。"
-    },
-    {      q: "同一个 bug，Claude 有时一眼找到，有时绕半天。thinking 相关的机制该怎么用？",
-      tag: "adv",
-      a: [
-        "机制：<b>extended thinking（扩展思考）</b>让模型在回答前产出更长的内部推理；在提示里用 <b>think / think hard / ultrathink</b> 这类档位词可<b>提高思考预算</b>，档位越高思考越深、耗时与成本越高。",
-        "用法：<b>常规改动不开</b>（浪费延迟）；<b>疑难诊断、架构权衡、跨模块 bug 才显式加 ultrathink</b>——把额外算力花在真正的决策点上。",
-        "另一个相关机制是 <b>interleaved thinking（交错思考）</b>：模型<b>在工具调用之间保持思考</b>，边观察边调整，而不是一次性想完再动手——这对多步 agent 任务尤其重要。"
-      ],
-      plus: "配合手段：<b>先派 Explore 子代理把事实查清</b>，再开深度思考做判断。<b>思考预算用在「事实齐备后的推理」上才划算</b>，事实都没查清就深度思考，只会更精致地猜错。",
-      warn: "所有请求都加 ultrathink——延迟成本翻倍，简单任务收益接近零。",
-      follow: "追问：开了 ultrathink 但事实本身没查清，会发生什么？",
-      why: "思考预算的分配逻辑和模型路由是同一个道理：<b>算力应集中在信息已齐备、但结论不显然的地方</b>。交错思考则解决另一个问题——agent 任务中<b>观察会改变推理方向</b>，一次性想完的方案往往第一步就被工具结果推翻，所以「思考 → 工具 → 再思考」的交错结构比「想完再干」更适配 agent loop。这也是为什么长任务里不能只看总思考量，还要看思考是否分布在正确的节点上。",
-      num: "机制：<b>extended thinking（think / think hard / ultrathink 档位）</b>、<b>interleaved thinking（工具调用间保持思考）</b>；用法是<b>疑难才开高档</b>。"
     },
     {      q: "你要跑一个预计 200 轮的超长重构任务。怎么设计上下文策略，让它跑到第 200 轮还不崩？",
       tag: "deep",
@@ -484,19 +286,6 @@ KB.register({
       follow: "追问：阶段之间的交接文档应该包含哪些字段？",
       why: "长任务失败的根因是<b>上下文质量的单调下降</b>：随着工具输出累积，早期目标被稀释、失败尝试占据窗口、模型开始在噪声中决策。单点技巧（压缩、子代理）都只是缓解，真正的解法是<b>把长任务改造成一串短任务的串联</b>——每个短任务有独立干净的上下文、明确的输入输出、机器可判定的门禁，状态通过磁盘文件而非对话历史传递。这与软件工程里「无状态服务 + 持久化状态」的思路同构。",
       num: "四原则：<b>拆分阶段 + 每阶段 /clear 或 /compact / 状态外置到磁盘 / 探索交给子代理 / 每阶段机器门禁（Stop hook）</b>。"
-    },
-    {      q: "面试官问「CLAUDE.md 和 system prompt 是什么关系？」很多人答不清，你怎么说？",
-      tag: "deep",
-      a: [
-        "位置关系：<b>CLAUDE.md 的内容被加载进上下文，作为系统提示区域的一部分</b>（与工具定义、环境信息等一起构成每轮请求的前缀），不是用户消息、也不是训练数据。",
-        "控制关系：<b>system prompt 由 Claude Code 运行时生成，你只能追加不能整体替换</b>（<b>--append-system-prompt</b> 是推荐方式，<b>--system-prompt</b> 会整体替换并可能丢掉工具能力）；CLAUDE.md 是官方提供的、可版本化的追加通道。",
-        "内容关系：二者是<b>同一层级的软约束</b>，都靠模型遵循，都会被长上下文稀释；因此<b>都不能替代 hooks 的硬约束</b>。"
-      ],
-      plus: "关键推论：<b>因为它是前缀的一部分，所以结构稳定时能被 prompt caching 命中</b>——这解释了为什么「稳定的 CLAUDE.md」比「每次临时在对话里交代」更省钱也更快。",
-      warn: "以为 CLAUDE.md 是用户消息或会被「优先处理」——它和系统提示同源，同样会衰减。",
-      follow: "追问：既然是软约束，那关键的「绝不能做」放哪里？",
-      why: "把 CLAUDE.md 理解为<b>可版本化的 system prompt 片段</b>，就能推出它的一切性质：它每轮都被发送（所以有成本）、它在最前面（所以受注意力衰减影响）、它稳定（所以可缓存）、它由文件决定（所以可 code review、可分企业/项目/个人三层）。这也解释了它与 skill 的差异——<b>skill 是按需注入上下文，CLAUDE.md 是常驻注入</b>，二者解决的是不同频率的知识。",
-      num: "要点：<b>CLAUDE.md → 系统提示前缀的一部分</b>；修改用 <b>--append-system-prompt</b>（整体替换用 --system-prompt 有风险）；<b>稳定前缀可命中 prompt caching</b>。"
     },
     {      q: "为何核心执行工具只有 Bash，不给 npm/git/docker 各做专用工具？讲讲这个取舍。",
       tag: "deep",
@@ -524,19 +313,6 @@ KB.register({
       why: "这个约束是<b>用工具的接口设计来约束模型的失败模式</b>的范例。模型在长上下文里对文件内容的记忆并不可靠，若工具允许「大概这样改」，错误会以概率形式出现且难以发现；而强制精确匹配把错误<b>提前到调用前暴露</b>，且暴露方式是确定性的报错而非静默的错误结果。设计原则是：<b>宁可让调用失败并给出可恢复的错误，也不要让调用成功但结果不可控</b>。",
       num: "约束：<b>old_string 唯一且精确匹配</b>；配套 <b>MultiEdit 批量编辑</b>、<b>大段重写用 Write</b>；失败是<b>确定性报错且可恢复</b>。"
     },
-    {      q: "hooks 的执行模型里有哪些容易被忽略的工程细节？请讲并行、去重、超时与安全。",
-      tag: "deep",
-      a: [
-        "<b>并行</b>：一个事件匹配到多个 hook 时它们<b>并行执行</b>，相同命令会被<b>自动去重</b>——所以不要依赖执行顺序，也不要靠副作用传递状态。",
-        "<b>超时</b>：hook 有<b>默认 60 秒超时，可按 hook 单独配置</b>。跑测试类的 hook 要注意这个上限，超时的行为不会是你期望的「阻断」。",
-        "<b>输入</b>：hook 通过 <b>stdin 收 JSON</b>（session_id、transcript_path、cwd、permission_mode、hook_event_name，工具类的还有 tool_name / tool_input / tool_result）；环境变量有 <b>CLAUDE_PROJECT_DIR</b>、<b>CLAUDE_CODE_REMOTE</b>、<b>CLAUDE_ENV_FILE</b>。"
-      ],
-      plus: "安全细节最有价值：<b>hook 以你的用户权限执行任意 shell 命令</b>，所以脚本要<b>校验 stdin、给 shell 变量加引号防注入、用绝对路径</b>；同时 Claude Code 要求对 hook 配置文件的直接编辑需在 <b>/hooks</b> 菜单中确认才生效，防止被静默植入。",
-      warn: "写了 hook 却不校验 stdin、shell 变量不加引号——hook 读到的是模型可控的输入，存在注入风险。",
-      follow: "追问：hook 超过 60 秒会怎样？长测试应该放哪？",
-      why: "hook 是 agent 系统里<b>唯一能绕过模型意志的执行点</b>，因此它的设计处处是「不要让 hook 本身成为故障源或攻击面」：并行与去重让性能可控、超时让单个坏 hook 不会拖死会话、fail-open 的退出码语义让坏 hook 不会冻结工作流、配置变更需 review 让恶意 hook 不能静默生效。理解这四点，就理解了为什么 hook 的退出码是 0/2/其他这套看似奇怪的设计。",
-      num: "细节：<b>并行执行 + 相同命令去重</b>、<b>默认超时 60s（可配）</b>、<b>stdin JSON</b>、<b>环境变量 CLAUDE_PROJECT_DIR / CLAUDE_CODE_REMOTE / CLAUDE_ENV_FILE</b>、<b>配置变更需 /hooks 确认</b>。"
-    },
     {      q: "请完整描述一次 Bash 工具调用从被模型发出到真正执行，中间要经过哪些判定环节。",
       tag: "deep",
       a: [
@@ -555,7 +331,8 @@ KB.register({
       a: [
         "<b>幂等</b>：任务输入要<b>确定性</b>——把待修文件列表、规则版本、基准 commit 写进 prompt 或文件；每次从<b>干净的工作副本</b>开始（新建 worktree 或容器），避免叠加历史改动。",
         "<b>去重</b>：以<b>内容哈希或 commit</b> 为键记录已处理项，重跑时先过滤；让输出落到<b>独立分支或 patch 文件</b>，再决定是否应用，而不是直接写回主干。",
-        "<b>超时</b>：用 <b>--max-turns</b> 限轮数、<b>--max-budget-usd</b> 限成本、外层再加 <b>timeout 命令与 workflow 级 timeout</b>；把长任务拆成小批次，单批失败可重跑而不影响全局。"
+        "<b>超时</b>：用 <b>--max-turns</b> 限轮数、<b>--max-budget-usd</b> 限成本、外层再加 <b>timeout 命令与 workflow 级 timeout</b>；把长任务拆成小批次，单批失败可重跑而不影响全局。",
+        "调用形态上，CI 用 claude -p（headless）加 --output-format json，权限用 allowedTools 白名单与 permission-mode 控制，别去驱动交互式 REPL；要复用的「跑测试→修 lint→写 PR 描述」流程，做成 command 或脚本加 settings 的组合，而不是口口相传的提示词。"
       ],
       plus: "可观测性：<b>--output-format json</b> 拿 <b>type:result</b>、<b>total_cost_usd</b>、<b>num_turns</b> 做统计与门禁；<b>stream-json</b> 用于长任务实时监控；失败要保留 transcript 便于复盘。",
       warn: "让 agent 直接写回主干且没有轮数与预算上限——失败时既难回滚又可能烧掉大量预算。",
@@ -576,25 +353,13 @@ KB.register({
       why: "并行的正确性取决于<b>是否存在共享可变状态</b>，而 git worktree 只解决了代码文件这一类。真正的架构原则是<b>按所有权划分任务边界</b>——每个并行单元对自己拥有的资源独占写，共享资源要么串行、要么由专门角色负责。这与并发编程里「共享内存 vs 消息传递」的取舍同构：<b>与其让多个写者竞争锁，不如让它们各自产出、最后串行合并</b>，可推理性高得多。",
       num: "三招：<b>按所有权切分（互不重叠文件集）/ 共享资源串行化（迁移、锁文件、版本号）/ 运行时错开端口与库；合并用「并行算 + 串行合」</b>。"
     },
-    {      q: "换模型或改 prompt 后，怎么判断改动质量变好还是变差？评测怎么设计？",
-      tag: "deep",
-      a: [
-        "<b>外部基准</b>：用 <b>SWE-bench Verified</b> 这类<b>真实 GitHub issue + 单元测试</b>的基准，指标是<b>解决率（resolved rate）</b>——有客观判定，不像人工打分那样主观。",
-        "<b>内部回归集</b>：把团队真实任务沉淀成一批<b>带验收标准的 case</b>（改哪个文件、跑哪个测试必须绿），每次配置变更跑一遍，看通过率与成本、轮数的变化。",
-        "<b>过程指标</b>：除最终成败外，统计 <b>平均轮数、token/成本、被 hook 拦截次数、回滚率、人工修改行数</b>——这些能解释「为什么变差」。"
-      ],
-      plus: "必须强调的坑：<b>基准会泄漏</b>。SWE-bench 类数据是公开的，训练/调参时接触过就会虚高；所以要<b>保留一份内部不外泄的 held-out 集</b>，并定期更新（case 会过时）。",
-      warn: "只看「解决率」这一个数——可能被成本与轮数的暴涨换来，也可能是数据泄漏导致的虚高。",
-      follow: "追问：内部回归集怎么设计才不会很快就过时或被过拟合？",
-      why: "评测 agentic coding 工具的难点在于<b>结果难判定</b>——「代码质量」主观，而「是否解决问题」可用测试客观判定，所以主流基准都用<b>测试通过作为判据</b>。但只看解决率不够：它可能靠更多轮数、更高成本换取，所以必须同时监控<b>效率指标</b>；还可能是过拟合，所以需要 held-out 集。完整的评测体系是<b>客观成败 + 效率成本 + 泛化验证</b>三层。",
-      num: "三层：<b>SWE-bench Verified 类外部基准（解决率）/ 内部回归集（带验收标准）/ 过程指标（轮数、成本、拦截次数、回滚率）</b>；防泄漏靠 <b>held-out 集</b>。"
-    },
     {      q: "上下文从 200K 涨到 1M，是不是上下文管理就不重要了？请从注意力与成本两个角度反驳或支持。",
       tag: "deep",
       a: [
         "<b>注意力角度：容量不是瓶颈，注意力才是</b>。窗口越大，早期指令被稀释得越厉害；「CLAUDE.md 写了但模型没照做」在长上下文里更常见，而不是更少见。",
         "<b>成本角度：每轮都要重发整个前缀</b>。窗口放大 5 倍不等于成本放大 5 倍（可以不用满），但<b>基线越大每轮越贵越慢</b>；把基线控制小仍是直接省钱。",
-        "<b>延迟角度</b>：首 token 延迟与前缀长度强相关，超长上下文对交互式体验是实打实的负担。"
+        "<b>延迟角度</b>：首 token 延迟与前缀长度强相关，超长上下文对交互式体验是实打实的负担。",
+        "预算要分三层算：注意力（中间遗忘、长距依赖衰减）、成本（输入 token 线性涨价、缓存命中率下降）、延迟（首 token 与总时长）；即便窗口到 1M，塞进无关内容也会稀释信号，所以检索、摘要、子 Agent 隔离仍是必需品。"
       ],
       plus: "合理的结论：<b>1M 上下文降低了「被硬性中断」的频率（少触发压缩），但没有降低「管理上下文」的价值</b>——只是把目标从「别撑爆」改成「别稀释、别浪费」。",
       warn: "认为 1M 上下文「以后不用管上下文了」——压缩频率会降，但稀释与成本问题依旧。",
@@ -634,7 +399,8 @@ KB.register({
       a: [
         "<b>环境隔离</b>：在<b>一次性容器或临时 git worktree</b> 里跑，不给真实凭据、不给生产网络出口；用完即弃。",
         "<b>权限最小化</b>：<b>默认不用 bypassPermissions</b>；用 <b>--allowedTools</b> 只给完成任务必需的工具（常常只需 Read/Grep/Glob）；敏感路径进 <b>deny</b>。",
-        "<b>输出不信任</b>：把 agent 的产出当<b>不可信输入</b>——改动必须看 diff、建议必须验证；不让它在同一轮里既读外部内容又执行写入。"
+        "<b>输出不信任</b>：把 agent 的产出当<b>不可信输入</b>——改动必须看 diff、建议必须验证；不让它在同一轮里既读外部内容又执行写入。",
+        "技术侧的风险面包括 README/issue/注释里的指令、依赖的 postinstall 脚本、工具输出回灌进上下文；组织侧配套是只用隔离容器或临时账号跑、禁止挂载生产凭据、产出只当建议由人审后合入。"
       ],
       plus: "技术补强：<b>PreToolUse hook 拦截外发类命令</b>（curl、nc、wget、git push、scp），这是把「数据外泄」这条最严重的路径直接切断；再配合沙箱兜底。",
       warn: "在主机上以 bypassPermissions 跑不可信仓库——注入一旦成功就是完整的本机权限。",
@@ -681,31 +447,20 @@ KB.register({
       why: "差异根源是<b>宿主选择</b>：宿主为终端 → 天然可进程化、可编排、可并行，代价是交互要靠自建渲染栈；宿主为编辑器 → 天然有 diff、选区、补全，代价是难以进 CI 与批处理。判断一个 agentic coding 工具的天花板，就看它<b>能否同时覆盖「人盯着改」与「无人值守跑」</b>两种模式，以及治理资产是否只有一份真源。",
       num: "三维对比：<b>宿主（终端 vs 编辑器）/ 治理面完整度（记忆、权限、hooks、子代理）/ 可脚本化与 CI 原生度</b>；收敛点 <b>AGENTS.md、SKILL.md</b>。"
     },
-    {      q: "你让 Claude 加了条 hook，第二天 settings.json 面目全非。配置被改写怎么防？",
-      tag: "hot",
+    {
+      q: "Claude Code 的上下文管理有哪三件事？为什么用文件系统当外部记忆，而不是数据库？",
+      tag: "deep",
       a: [
-        "机制层：Claude Code 对<b> hook 配置文件的直接编辑要求在 /hooks 菜单中确认</b>后才生效，防止被静默植入——这是官方的针对性防护。",
-        "加固层：再加一条 <b>PreToolUse hook 拦截对 CLAUDE.md 与 settings*.json 的编辑</b>（matcher <code>Edit|Write</code>，检查 tool_input.file_path），把配置设为不可写。",
-        "流程层：<b>settings.json 进 git 并走 review</b>；用 <b>/hooks</b> 定期审计当前生效的钩子来源；第三方插件与 skill 只从可信来源安装。"
+        "三件事：上下文快满时压缩摘要、用文件系统当外部记忆、Subagent 上下文隔离。",
+        "为什么是文件系统：人和模型共享同一个记忆介质——可读、可改、可 diff、可进版本控制，出问题能直接打开看；数据库对模型是黑盒，还要额外工具与 schema 才能读写。",
+        "代价也要说：并发写会冲突、没有事务、检索靠 grep 与目录结构而不是语义索引；所以它适合「项目约定、计划、笔记」这类人机共建的状态，不适合高频写入的会话状态。",
+        "工程上的折中是分层：短期状态放会话与检查点，长期约定放文件（CLAUDE.md、AGENTS.md、计划文件），需要语义召回的知识放检索库。"
       ],
-      plus: "意识层最重要：<b>hook 是以你的用户权限执行任意命令的代码，配置本身就是要保护的核心资产</b>。安装第三方插件等价于信任其作者，应纳入供应链 review。",
-      warn: "把 settings.json 当普通文件任由 agent 改——它定义了 agent 能做什么，是最该保护的资产。",
-      follow: "追问：如果 hook 保护了配置文件，那人要改怎么办？",
-      why: "这是 agent 系统的<b>自指风险</b>：agent 有文件写权限，而它的行为规则也存放在文件里，因此理论上它可以修改自己的规则。这类问题无法靠模型自觉解决，只能靠三件事：<b>对敏感配置变更的人工确认（/hooks 菜单）</b>、<b>用 hook 保护配置文件（以毒攻毒）</b>、<b>把配置纳入版本控制与 review</b>。本质是把「配置」提升为一等公民资产来保护。",
-      num: "防护：<b>/hooks 菜单确认机制 / PreToolUse 拦截对 CLAUDE.md 与 settings*.json 的编辑 / 配置进 git 走 review / 插件来源白名单</b>。"
-    },
-    {      q: "有人说「有了 subagent 就可以把任务无限并行，效率线性提升」。这个说法错在哪？",
-      tag: "hot",
-      a: [
-        "<b>错在成本</b>：子代理的消耗<b>计入同一份用量限额</b>，不是免费的额外算力；并行只省墙钟时间，不省 token 总量。",
-        "<b>错在上下文</b>：子代理之间<b>不共享上下文</b>，主 agent 需要把足够信息写进每个任务描述；描述不清，并行出来的结果就是一堆需要返工的半成品。",
-        "<b>错在冲突</b>：并行单元若共享文件、数据库、端口等可变状态，<b>收益会被冲突与合并成本吃掉</b>；只有按所有权切分且不重叠时并行才划算。"
-      ],
-      plus: "正确的说法：<b>子代理的核心价值是上下文隔离（质量与体积），并行只是它的副产品</b>。追求并行应先解决所有权划分与合并策略，而不是一味多开。",
-      warn: "把子代理当并行算力池无限开——冲突与返工成本会超过并行收益。",
-      follow: "追问：什么样的任务最适合并行？给一个判据。",
-      why: "并行加速的前提是<b>任务可独立验证且无共享写状态</b>，而软件工程任务恰恰高度耦合——改一个函数签名会影响所有调用方。所以 agent 并行的收益曲线很快会饱和：从 1 到 2~3 个实例有收益，再往上冲突与合并成本指数上升。真正稳健的模型是<b>并行探索（只读、无冲突）+ 串行落地（写入与合并）</b>，这也正是 plan mode 与子代理调研的组合为什么在实践中效果最好。",
-      num: "三点反驳：<b>计入同一限额（不省 token）/ 上下文不共享（描述成本高）/ 共享写状态导致冲突</b>；稳健模式 <b>并行探索 + 串行落地</b>。"
+      plus: "延伸：这也解释了为什么 CLAUDE.md 要控制长度——它每次都要进上下文，是常驻记忆而不是可检索记忆。",
+      warn: "以为文件系统记忆等于 RAG——文件靠路径与关键词找，RAG 靠语义找，两者召回方式不同。",
+      follow: "追问：多个 Agent 同时改同一个计划文件，怎么避免互相覆盖？",
+      why: "快手、蔚来面经都问过。答「文件系统人机共享同一介质」是及格，能补上代价与分层（会话、文件、检索库各管什么）才是加分。",
+      num: "三件事：压缩摘要、文件系统外部记忆、Subagent 隔离；文件系统可读可改可 diff，代价是并发与检索弱。"
     }
   ]
 });
