@@ -2059,14 +2059,6 @@ const siteDataConfig = {
       "icon": "icon/LatentSpace.png"
     },
     {
-      "id": "latentspace",
-      "name": "LatentSpace",
-      "url": "https://latent.space/",
-      "description": "有关AI的一些新闻咨询聚合",
-      "category": "Forum",
-      "icon": "icon/LatentSpace.png"
-    },
-    {
       "id": "DailyDarkWeb",
       "name": "DailyDarkWeb",
       "url": "https://dailydarkweb.net/",

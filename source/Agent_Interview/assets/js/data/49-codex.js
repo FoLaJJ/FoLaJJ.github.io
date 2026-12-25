@@ -75,7 +75,7 @@ KB.register({
       tag: "adv",
       a: [
         "<b>指派式</b>：在 PR 或 issue 里 <b>@codex</b> 并描述目标，Codex 在云端容器里起任务，改完把 diff 推回同一条 PR 或新开 PR。",
-        "<b>自动 code review</b>：挂上 GitHub App 后对 PR 自动跑审查，产出评论。审查规则可以写在 <b>AGENTS.md</b> 的 \"## Code Review Rules\" 段落里，仓库级规则放根目录，服务级规则放嵌套目录。",
+        "<b>自动 code review</b>：挂上 GitHub App 后对 PR 自动跑审查，产出评论。审查规则可以写在 <b>AGENTS.md</b> 的 「## Code Review Rules」 段落里，仓库级规则放根目录，服务级规则放嵌套目录。",
         "反向入口也存在：从云端任务的 diff 直接开 PR，形成 <b>任务 → diff → review → PR</b> 的闭环；同样支持从 Linear issue、Slack 频道派单，让工作流不用离开原来的协作面。"
       ],
       plus: "强调 AGENTS.md 中 Code Review Rules 的就近原则：规则要写在「离被审查代码最近的那份 AGENTS.md」里，否则大仓里会出现规则误配。",
@@ -118,12 +118,12 @@ KB.register({
         "因为沙箱是<b>内核级强制</b>，不依赖模型自觉。macOS 上用 <b>Seatbelt</b>（sandbox_init / sandbox-exec）做系统调用与路径约束；Linux 与 WSL2 用 <b>Landlock</b> 管文件系统访问、<b>seccomp</b> 过滤系统调用，通常再借 <b>bubblewrap</b> 组装，缺失时回退到内置 helper。",
         "Windows 走原生沙箱实现，也可在 WSL2 里复用 Linux 那条路径。也就是说 workspace-write 下「写不到仓库外、连不上网」是内核说了算，不是提示词说了算。",
         "而审批是<b>模型发起的询问</b>：它建立在「模型知道自己要越界」这个假设上。模型判断错了、或被注入绕过，审批层就静默失效，沙箱层仍然生效。",
-        "「审批设成 never，反正有对齐兜底」错在最离谱：模型对齐不是安全边界，注入能绕过它；确定性约束只能来自沙箱与权限。"
+        "「审批设成 never，反正有对齐兜底」错得最明显：模型对齐不是安全边界，注入能绕过它；确定性约束只能来自沙箱与权限。"
       ],
       plus: "提一个容易忽略的细节：Linux/Windows 的沙箱实现经历过 fail-closed 修正——无法判定的路径应当按阻断处理，而不是静默放行，早期版本曾在这里留下过缺口。",
       warn: "别把沙箱说成万能：它只管文件与网络，管不了「命令本身是不是个坏主意」。",
       follow: "追问：fail-open 和 fail-closed 在沙箱实现里的区别是什么？",
-      why: "沙箱与审批的根本差别是强制执行点不同：一个在内核，一个在模型输出之后。内核层的好处是确定性与不可协商性，代价是粒度粗（只能表达路径与网络，无法表达语义）。这也解释了为什么成熟的落地方案是两层叠加而不是二选一——沙箱兜住机械风险，审批处理沙箱无法表达的价值判断。面试时能说出具体机制名称，说明你看过实现而不是只读了营销页。",
+      why: "沙箱与审批的根本差别是强制执行点不同：一个在内核，一个在模型输出之后。内核层的好处是确定性与不可协商性，代价是粒度粗（只能表达路径与网络，无法表达语义）。这也解释了为什么成熟的落地方案是两层叠加而不是二选一——沙箱兜住机械风险，审批处理沙箱无法表达的价值判断。面试时能说出具体机制名称，说明看过实现而不是只读了营销页。",
       num: "macOS：Seatbelt；Linux/WSL2：Landlock + seccomp（常借 bubblewrap）；Windows：原生沙箱或 WSL2 复用 Linux 路径；版本相关：Linux/Windows 沙箱改为 fail-closed"
     },
     {      q: "Codex 在 workspace-write 下删掉了你一个重要目录，沙箱没拦，审批也没问。这暴露了什么设计边界？",
@@ -164,7 +164,7 @@ KB.register({
         "合并方式是<b>从根到当前目录依次拼接</b>，越靠近当前目录的文件排在越后面，因此覆盖前面文件的同名约定；空文件跳过，累计达到 <b>project_doc_max_bytes</b> 后停止加载。",
         "它和沙箱是两层：沙箱管「能不能做」，AGENTS.md 管「该不该做」（禁区、规范、命令），沙箱不会因为写了禁区就拦；仓库里并存 AGENTS.md 与 CLAUDE.md 时 Codex 只读前者，规则打架要以工具实际读取的文件为准，或让一份引用另一份。"
       ],
-      plus: "给验证手段：codex --ask-for-approval never \"Summarize the current instructions.\" 让它复述当前生效指令；或从子目录启动确认嵌套覆盖是否命中，也可用 /debug-config 打印配置层诊断。",
+      plus: "给验证手段：codex --ask-for-approval never 「Summarize the current instructions.」 让它复述当前生效指令；或从子目录启动确认嵌套覆盖是否命中，也可用 /debug-config 打印配置层诊断。",
       warn: "以为 AGENTS.md 是「就近一个文件生效」是错的，它是多层拼接、后者覆盖前者。",
       follow: "追问：超过大小上限被截断时，你会怎么重构指令组织？",
       why: "指令链的设计把「全局偏好 / 仓库规范 / 子服务特例」三层关注点分离，靠拼接顺序而非优先级字段解决冲突——越具体的上下文越靠后、越有话语权。这个设计的副作用是「加载总量有上限」和「覆盖不可见」：文件被静默截断时开发者往往不知道。因此官方建议把大文件拆成嵌套的小文件，而不是把根目录那份越写越长。",
@@ -187,14 +187,14 @@ KB.register({
       tag: "adv",
       a: [
         "用 <b>profiles</b>：在 ~/.codex/config.toml 里定义 [profiles.ci] 等命名档位，各自带自己的 sandbox_mode、approval_policy 与网络设置，调用时用 --profile 指定，不改动交互式默认。",
-        "默认段保留开发机策略：<b>approval_policy = \"on-request\"</b> 且 <b>sandbox_mode = \"workspace-write\"</b>，[sandbox_workspace_write] 下 network_access 保持 false。",
-        "CI 档则设为 <b>approval_policy = \"never\"</b> 配 workspace-write，只在确实需要时才在 [sandbox_workspace_write] 里加 writable_roots 或打开 network_access。"
+        "默认段保留开发机策略：<b>approval_policy = 「on-request」</b> 且 <b>sandbox_mode = 「workspace-write」</b>，[sandbox_workspace_write] 下 network_access 保持 false。",
+        "CI 档则设为 <b>approval_policy = 「never」</b> 配 workspace-write，只在确实需要时才在 [sandbox_workspace_write] 里加 writable_roots 或打开 network_access。"
       ],
       plus: "还可以用 -c key=value 做一次性内联覆盖，或在 CI 里挂载独立的 CODEX_HOME 指向 /ci/.codex/config.toml，做到配置与凭据的物理隔离。",
       warn: "不要把危险配置写进默认段再靠命令行覆盖，任何一次忘记覆盖的命令都会以宽松策略运行。",
       follow: "追问：profiles 之间能不能继承？",
       why: "配置分层的目的是让「宽松策略」成为需要显式指名的例外，而不是默认值。人的失败模式是遗忘：如果默认是严格的、宽松需要主动切换，一次遗忘的结果是失败（安全）；反过来一次遗忘的结果是越权（危险）。profiles 与独立 CODEX_HOME 都是在用配置结构对抗这种遗忘，这是任何权限系统设计里都通用的原则。",
-      num: "推荐默认：approval_policy = \"on-request\" + sandbox_mode = \"workspace-write\" + network_access = false；CI：[profiles.ci] 中 approval_policy = \"never\"；隔离：CODEX_HOME 指定独立目录"
+      num: "推荐默认：approval_policy = 「on-request」 + sandbox_mode = 「workspace-write」 + network_access = false；CI：[profiles.ci] 中 approval_policy = 「never」；隔离：CODEX_HOME 指定独立目录"
     },
     {      q: "你要给 Codex 接内部系统，同事说「配 MCP 就行」。那 Codex 自己的 app-server 又是什么？",
       tag: "deep",
@@ -231,7 +231,7 @@ KB.register({
         "官方口径是这种自适应<b>在训练阶段习得</b>，而不是由路由或运行时参数切换模型——同一个 model id 覆盖差异极大的两类负载，思考预算在任务中途动态调整。",
         "量化口径：官方称在最简单的约 10% 请求上，相比 GPT-5 用的 token 大幅减少（量级在九成以上）；在最复杂的约 10% 请求上，推理时间约为两倍。"
       ],
-      plus: "工程含义是成本结构变了：不能再用「每次调用固定成本」估算预算，而要按任务复杂度分布建模，长尾的少数任务会吃掉大部分算力。",
+      plus: "工程含义是成本结构变了：不能再用「每次调用固定成本」估算预算，而要按任务复杂度分布建模，长尾的少数任务会消耗大部分算力。",
       warn: "别把「7 小时」当成保证或上限承诺，它是观测到的长任务现象，不是 SLA。",
       follow: "追问：动态推理让成本不可预测，团队怎么做预算治理？",
       why: "把推理预算交给模型自己决定，是把路由问题从系统层移到了策略层：系统不再需要猜测任务难度，模型在看到实际反馈（测试失败、依赖缺失）后能持续追加投入。代价是可预测性下降——同一个需求不同次的成本可能差一个数量级。工程上应对的办法是把长任务显式化（云端异步任务、可监控进度、可中断），而不是塞进同步交互里。",
@@ -396,7 +396,7 @@ KB.register({
       a: [
         "第一杠杆是<b>任务粒度</b>：把大任务拆成边界清晰的小任务，失败分支可以被丢弃而不是带着一堆失败尝试继续烧上下文；长会话用 /compact 压缩历史。",
         "第二杠杆是<b>指令文件质量</b>：AGENTS.md 里写清确切的构建与测试命令，能显著减少「重新探索项目规范」的轮次，这是最便宜的降本手段。",
-        "第三杠杆是<b>推理档位</b>：批量机械改动用低档位，少数高价值任务才用高档位；全局拉满等于把成本均匀加到所有任务上。",
+        "第三杠杆是<b>推理档位</b>：批量机械改动用低档位，少数高价值任务才用高档位；全局统一取上限等于把成本均匀加到所有任务上。",
         "第四杠杆是<b>并行策略与配额</b>：best-of-N 会近似线性放大成本，只在单次成功率已合理且失败随机时开（N 一般 3~5）；CLI 与云端共用 ChatGPT 订阅额度，按并发窗口规划投递量并持续观测每任务 token 与耗时。"
       ],
       plus: "给出诊断顺序：先看失败模式分布（是否系统性失败），再看任务粒度，最后才调模型与推理档位——顺序反了会把钱花在掩盖问题上。",
@@ -459,7 +459,7 @@ KB.register({
       plus: "可以补一句收敛判断：两条路线（云端委托与本地结对）正在互相渗透，长期看竞争点会从「模型分数」转向「harness 的工程成熟度」——沙箱、上下文装配、审批、审计。",
       warn: "别把答案说成「模型再强就好了」，结构性瓶颈不随模型能力线性改善。",
       follow: "追问：这四个瓶颈里，哪个最可能先被工程手段解决？",
-      why: "把瓶颈分成模型侧与系统侧是关键：模型侧的短板（推理、代码质量）会随规模改善，系统侧的短板（信任边界、验证、规格化、成本）不会。这也解释了为什么厂商近期的投入大量落在 harness——沙箱 hardening、指令文件标准、审批与规则层、审计与可观测性。面试时给出这个区分，说明你看到的是工程现实而非模型叙事。",
+      why: "把瓶颈分成模型侧与系统侧是关键：模型侧的短板（推理、代码质量）会随规模改善，系统侧的短板（信任边界、验证、规格化、成本）不会。这也解释了为什么厂商近期的投入大量落在 harness——沙箱 hardening、指令文件标准、审批与规则层、审计与可观测性。面试时给出这个区分，说明看到的是工程现实而非模型叙事。",
       num: "四类瓶颈：信任边界（注入）/ 验证能力（奖励黑客）/ 任务规格化成本 / 成本可预测性；演进方向：竞争从模型分数转向 harness 工程成熟度"
     }
   
